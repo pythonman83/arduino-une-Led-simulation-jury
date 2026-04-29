@@ -1,0 +1,1985 @@
+<!DOCTYPE html>
+<!--
+  ============================================================
+  ORAL JURY — MÉDIATEUR NUMÉRIQUE NIVEAU 5 — 2026
+  ============================================================
+  Projet pédagogique MODE 83 — Draguignan (Var 83)
+  Formateur : Jean-Claude Lugo
+  Basé sur : Arduino Uno R3 — Clignotement d'une LED
+
+  Architecture : SPA standalone — HTML5 / CSS3 / JS natif
+  Accessibilité : WCAG 2.1 AA — ARIA complet — Contrastes élevés
+  ============================================================
+-->
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Simulation d'oral de jury pour la validation du titre professionnel Médiateur Numérique Niveau 5 — 2026. Projet Arduino Uno R3. MODE 83.">
+  <meta name="author" content="Jean-Claude Lugo — MODE 83 Draguignan">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0A0A0B">
+
+  <title>Oral jury Médiateur Numérique 2026 — Arduino LED | MODE 83</title>
+
+  <!-- ===== BOOTSTRAP 5.3.0 ===== -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css">
+  <!-- ===== BOOTSTRAP ICONS ===== -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
+  <!-- ===== GOOGLE FONTS — Playfair + Cormorant + Montserrat ===== -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Montserrat:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <style>
+    /* ============================================================
+       VARIABLES CSS — SYSTÈME DE DESIGN ARDUINO JURY
+    ============================================================ */
+    :root {
+      --gold:          #C9A84C;
+      --gold-light:    #E8C96B;
+      --gold-dark:     #8B6914;
+      --gold-bg:       rgba(201,168,76,0.08);
+      --gold-border:   rgba(201,168,76,0.25);
+      --obsidian:      #0A0A0B;
+      --charcoal:      #111113;
+      --carbon:        #161618;
+      --graphite:      #1E1E22;
+      --smoke:         #2A2A30;
+      --silver:        #9B9BA8;
+      --pearl:         #D4D4E0;
+      --ivory:         #F5F0E8;
+      --success:       #2ECC71;
+      --success-bg:    rgba(46,204,113,0.1);
+      --danger:        #E74C3C;
+      --danger-bg:     rgba(231,76,60,0.1);
+      --warning:       #F39C12;
+      --info:          #3498DB;
+      --info-bg:       rgba(52,152,219,0.1);
+      --code-bg:       #0D1117;
+      --code-text:     #79C0FF;
+      --code-keyword:  #FF7B72;
+      --code-string:   #A5D6FF;
+      --code-comment:  #8B949E;
+      --font-serif:    'Playfair Display', Georgia, serif;
+      --font-alt:      'Cormorant Garamond', Georgia, serif;
+      --font-sans:     'Montserrat', sans-serif;
+      --font-mono:     'JetBrains Mono', 'Courier New', monospace;
+      --transition:    cubic-bezier(0.4, 0, 0.2, 1);
+      --radius:        6px;
+      --radius-lg:     14px;
+      --shadow-gold:   0 0 40px rgba(201,168,76,0.15);
+      --shadow-card:   0 8px 48px rgba(0,0,0,0.6);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+
+    body {
+      background-color: var(--obsidian);
+      color: var(--pearl);
+      font-family: var(--font-sans);
+      font-weight: 300;
+      line-height: 1.7;
+      overflow-x: hidden;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--charcoal); }
+    ::-webkit-scrollbar-thumb { background: var(--gold-dark); border-radius: 3px; }
+
+    h1, h2, h3 { font-family: var(--font-serif); font-weight: 700; color: var(--ivory); }
+    h4, h5, h6 { font-family: var(--font-sans); font-weight: 600; color: var(--ivory); }
+
+    /* ===== HEADER ===== */
+    #main-header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      background: rgba(10,10,11,0.97);
+      backdrop-filter: blur(20px) saturate(180%);
+      border-bottom: 1px solid var(--gold-border);
+    }
+    .navbar-brand-text {
+      font-family: var(--font-serif); font-size: 1.3rem; font-weight: 900;
+      letter-spacing: 0.15em; color: var(--ivory); text-transform: uppercase;
+    }
+    .navbar-brand-text span { color: var(--gold); }
+    .brand-tagline {
+      font-family: var(--font-alt); font-size: 0.75rem; color: var(--silver);
+      letter-spacing: 0.3em; display: block; margin-top: -4px; font-style: italic;
+    }
+    .badge-mn {
+      background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+      color: var(--obsidian); font-family: var(--font-sans); font-size: 0.65rem;
+      font-weight: 700; letter-spacing: 0.15em; padding: 0.3rem 0.7rem;
+      border-radius: 20px; text-transform: uppercase;
+    }
+
+    /* ===== HERO ===== */
+    #hero {
+      padding: 120px 0 60px;
+      background: linear-gradient(180deg, var(--charcoal) 0%, var(--obsidian) 100%);
+      position: relative; overflow: hidden;
+    }
+    #hero::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      background: repeating-linear-gradient(
+        90deg, transparent 0px, transparent 59px,
+        rgba(201,168,76,0.04) 60px, rgba(201,168,76,0.04) 61px
+      );
+    }
+    .hero-eyebrow {
+      font-family: var(--font-sans); font-size: 0.7rem; font-weight: 600;
+      letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); margin-bottom: 1rem;
+    }
+    .hero-title {
+      font-family: var(--font-serif); font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 700; color: var(--ivory); line-height: 1.2; margin-bottom: 1rem;
+    }
+    .hero-title em { color: var(--gold); font-style: italic; }
+    .hero-subtitle {
+      font-family: var(--font-alt); font-size: 1.1rem; color: var(--silver);
+      margin-bottom: 2rem; line-height: 1.8;
+    }
+    .gold-divider {
+      width: 60px; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin: 1rem auto;
+    }
+    .gold-divider-left { margin-left: 0; }
+    .stat-card {
+      background: var(--carbon); border: 1px solid var(--gold-border);
+      border-radius: var(--radius-lg); padding: 1.2rem; text-align: center;
+      transition: transform 0.3s var(--transition), box-shadow 0.3s;
+    }
+    .stat-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-gold); }
+    .stat-number {
+      font-family: var(--font-serif); font-size: 2rem; font-weight: 700;
+      color: var(--gold); line-height: 1;
+    }
+    .stat-label {
+      font-family: var(--font-sans); font-size: 0.65rem; font-weight: 600;
+      letter-spacing: 0.2em; text-transform: uppercase; color: var(--silver); margin-top: 0.3rem;
+    }
+
+    /* ===== FORMULAIRE ===== */
+    #candidat-form {
+      padding: 60px 0;
+      background: var(--charcoal);
+      border-top: 1px solid var(--gold-border);
+    }
+    .form-luxury {
+      background: var(--carbon); border: 1px solid var(--gold-border);
+      border-radius: var(--radius-lg); padding: 2.5rem;
+      box-shadow: var(--shadow-card);
+    }
+    .form-label-luxury {
+      font-family: var(--font-sans); font-size: 0.65rem; font-weight: 700;
+      letter-spacing: 0.25em; text-transform: uppercase; color: var(--gold);
+      display: block; margin-bottom: 0.5rem;
+    }
+    .input-luxury {
+      width: 100%; background: var(--graphite); border: 1px solid var(--smoke);
+      border-radius: var(--radius); color: var(--ivory); font-family: var(--font-sans);
+      font-size: 0.9rem; padding: 0.75rem 1rem;
+      transition: border-color 0.3s, box-shadow 0.3s; outline: none;
+    }
+    .input-luxury:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,168,76,0.15); }
+    .input-luxury::placeholder { color: var(--silver); opacity: 0.6; }
+
+    /* ===== BOUTONS ===== */
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-dark) 0%, var(--gold) 50%, var(--gold-light) 100%);
+      border: none; color: var(--obsidian); font-family: var(--font-sans);
+      font-size: 0.8rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase;
+      padding: 0.75rem 2rem; border-radius: var(--radius);
+      transition: all 0.35s var(--transition); position: relative; overflow: hidden;
+      cursor: pointer;
+    }
+    .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(201,168,76,0.4); color: var(--obsidian); }
+    .btn-outline-gold {
+      background: transparent; border: 1px solid var(--gold); color: var(--gold);
+      font-family: var(--font-sans); font-size: 0.8rem; font-weight: 600;
+      letter-spacing: 0.2em; text-transform: uppercase; padding: 0.65rem 1.5rem;
+      border-radius: var(--radius); transition: all 0.3s var(--transition); cursor: pointer;
+    }
+    .btn-outline-gold:hover { background: var(--gold); color: var(--obsidian); box-shadow: 0 4px 20px rgba(201,168,76,0.3); }
+    .btn-reveal {
+      background: transparent; border: 1px solid var(--gold-border);
+      color: var(--gold); font-family: var(--font-sans); font-size: 0.75rem;
+      font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase;
+      padding: 0.6rem 1.4rem; border-radius: 30px;
+      transition: all 0.3s; cursor: pointer; display: inline-flex;
+      align-items: center; gap: 0.4rem;
+    }
+    .btn-reveal:hover { background: var(--gold-bg); border-color: var(--gold); box-shadow: 0 0 20px rgba(201,168,76,0.2); }
+    .btn-reveal.revealed { background: var(--gold-bg); border-color: var(--gold); color: var(--gold-light); }
+    .score-btn {
+      border: 2px solid; font-family: var(--font-sans); font-size: 0.7rem;
+      font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase;
+      padding: 0.4rem 0.8rem; border-radius: 20px; cursor: pointer;
+      transition: all 0.3s; background: transparent;
+    }
+    .score-btn-1 { border-color: var(--danger); color: var(--danger); }
+    .score-btn-1.active, .score-btn-1:hover { background: var(--danger); color: #fff; }
+    .score-btn-2 { border-color: var(--warning); color: var(--warning); }
+    .score-btn-2.active, .score-btn-2:hover { background: var(--warning); color: #fff; }
+    .score-btn-3 { border-color: var(--success); color: var(--success); }
+    .score-btn-3.active, .score-btn-3:hover { background: var(--success); color: #fff; }
+
+    /* ===== CARTES QUESTIONS ===== */
+    #questions { padding: 60px 0; background: var(--obsidian); }
+    .progress-track { background: var(--smoke); border-radius: 10px; height: 6px; overflow: hidden; margin-bottom: 0.5rem; }
+    .progress-fill {
+      height: 100%; border-radius: 10px;
+      background: linear-gradient(90deg, var(--gold-dark), var(--gold), var(--gold-light));
+      transition: width 0.6s var(--transition);
+    }
+    .question-card {
+      background: var(--carbon); border: 1px solid var(--smoke);
+      border-radius: var(--radius-lg); margin-bottom: 1.5rem;
+      transition: border-color 0.3s, box-shadow 0.3s;
+      overflow: hidden; position: relative;
+    }
+    .question-card::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+      background: var(--smoke); transition: background 0.4s;
+    }
+    .question-card.answered::before { background: var(--success); }
+    .question-card.revealed-state::before { background: var(--gold); }
+    .question-card:hover { border-color: var(--gold-border); box-shadow: var(--shadow-gold); }
+    .question-header {
+      padding: 1.5rem 1.5rem 1rem;
+      cursor: pointer; user-select: none;
+      display: flex; align-items: flex-start; gap: 1rem;
+    }
+    .question-number {
+      background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+      color: var(--obsidian); font-family: var(--font-serif); font-size: 0.9rem;
+      font-weight: 700; width: 40px; height: 40px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; box-shadow: 0 4px 15px rgba(201,168,76,0.3);
+    }
+    .question-theme {
+      font-family: var(--font-sans); font-size: 0.6rem; font-weight: 700;
+      letter-spacing: 0.2em; text-transform: uppercase; color: var(--obsidian);
+      padding: 0.2rem 0.6rem; border-radius: 12px;
+      background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+    }
+    .question-text {
+      font-family: var(--font-sans); font-size: 1rem; font-weight: 500;
+      color: var(--ivory); line-height: 1.6; flex: 1;
+    }
+    .question-chevron { color: var(--gold); font-size: 1.1rem; flex-shrink: 0; transition: transform 0.3s; margin-top: 0.1rem; }
+    .question-card.open .question-chevron { transform: rotate(180deg); }
+    .question-body { display: none; padding: 0 1.5rem 1.5rem; animation: slideDown 0.35s ease-out; }
+    .question-body.visible { display: block; }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== PANNEAUX RÉPONSE / CODE / SLIDE ===== */
+    .answer-panel {
+      background: rgba(46,204,113,0.06); border: 1px solid rgba(46,204,113,0.2);
+      border-radius: var(--radius); padding: 1.2rem 1.4rem; margin-bottom: 1rem;
+    }
+    .answer-panel-title {
+      font-family: var(--font-sans); font-size: 0.65rem; font-weight: 700;
+      letter-spacing: 0.25em; text-transform: uppercase; color: var(--success);
+      margin-bottom: 0.8rem; display: flex; align-items: center; gap: 0.4rem;
+    }
+    .answer-panel p, .answer-panel li {
+      font-family: var(--font-sans); font-size: 0.88rem; color: var(--pearl);
+      line-height: 1.7; margin-bottom: 0.4rem;
+    }
+    .answer-panel ul { padding-left: 1.5rem; margin: 0.5rem 0; }
+    .code-panel {
+      background: var(--code-bg); border: 1px solid rgba(121,192,255,0.2);
+      border-radius: var(--radius); margin-bottom: 1rem; overflow: hidden;
+    }
+    .code-panel-header {
+      background: rgba(121,192,255,0.06); border-bottom: 1px solid rgba(121,192,255,0.15);
+      padding: 0.5rem 1rem; display: flex; align-items: center; justify-content: space-between;
+    }
+    .code-panel-title {
+      font-family: var(--font-sans); font-size: 0.6rem; font-weight: 700;
+      letter-spacing: 0.25em; text-transform: uppercase; color: var(--code-text);
+      display: flex; align-items: center; gap: 0.4rem;
+    }
+    .code-dots { display: flex; gap: 5px; }
+    .code-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .code-dot-r { background: #FF5F57; }
+    .code-dot-y { background: #FEBC2E; }
+    .code-dot-g { background: #28C840; }
+    pre { background: transparent; margin: 0; padding: 1.2rem; overflow-x: auto; font-family: var(--font-mono); font-size: 0.82rem; line-height: 1.65; color: var(--pearl); }
+    code { font-family: var(--font-mono); font-size: inherit; background: none; }
+    .kw  { color: var(--code-keyword); }
+    .st  { color: var(--code-string); }
+    .cm  { color: var(--code-comment); font-style: italic; }
+    .fn  { color: #D2A8FF; }
+    .nu  { color: #79C0FF; }
+    .at  { color: #FFA657; }
+    .tg  { color: #7EE787; }
+    .file-panel {
+      background: var(--info-bg); border: 1px solid rgba(52,152,219,0.25);
+      border-radius: var(--radius); padding: 1rem 1.4rem; margin-bottom: 1rem;
+    }
+    .file-panel-title {
+      font-family: var(--font-sans); font-size: 0.65rem; font-weight: 700;
+      letter-spacing: 0.25em; text-transform: uppercase; color: var(--info);
+      margin-bottom: 0.6rem; display: flex; align-items: center; gap: 0.4rem;
+    }
+    .file-path {
+      font-family: var(--font-mono); font-size: 0.82rem; color: var(--code-text);
+      background: rgba(121,192,255,0.06); padding: 0.3rem 0.6rem;
+      border-radius: 4px; display: inline-block; margin: 0.2rem 0;
+    }
+    .file-panel p { font-family: var(--font-sans); font-size: 0.85rem; color: var(--pearl); margin: 0; }
+    .score-zone {
+      background: var(--graphite); border: 1px solid var(--smoke);
+      border-radius: var(--radius); padding: 1rem 1.4rem;
+      display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+    }
+    .score-zone-label {
+      font-family: var(--font-sans); font-size: 0.7rem; font-weight: 600;
+      letter-spacing: 0.2em; text-transform: uppercase; color: var(--silver);
+    }
+
+    /* ===== RÉSULTATS ===== */
+    #resultats { padding: 60px 0; background: var(--charcoal); border-top: 1px solid var(--gold-border); }
+    .score-circle-wrap { position: relative; width: 200px; height: 200px; margin: 0 auto; }
+    .score-circle-svg { transform: rotate(-90deg); }
+    .score-circle-bg { fill: none; stroke: var(--smoke); stroke-width: 10; }
+    .score-circle-fill { fill: none; stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 1.5s cubic-bezier(0.4,0,0.2,1); }
+    .score-circle-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
+    .score-pct { font-family: var(--font-serif); font-size: 2.4rem; font-weight: 700; line-height: 1; }
+    .score-label-sm { font-family: var(--font-sans); font-size: 0.6rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; }
+    .status-badge { display: inline-flex; align-items: center; gap: 0.5rem; font-family: var(--font-sans); font-size: 0.9rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; padding: 0.6rem 1.6rem; border-radius: 30px; }
+    .status-badge.valide { background: var(--success-bg); border: 2px solid var(--success); color: var(--success); }
+    .status-badge.non-valide { background: var(--danger-bg); border: 2px solid var(--danger); color: var(--danger); }
+    .feedback-card { background: var(--carbon); border: 1px solid var(--gold-border); border-radius: var(--radius-lg); padding: 2rem; }
+    .feedback-card h4 { font-family: var(--font-sans); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.25em; text-transform: uppercase; margin-bottom: 1rem; }
+    .feedback-card ul { padding-left: 1.5rem; margin: 0; }
+    .feedback-card li { font-family: var(--font-sans); font-size: 0.9rem; color: var(--pearl); line-height: 1.8; margin-bottom: 0.3rem; }
+    .score-recap-table { width: 100%; border-collapse: collapse; font-family: var(--font-sans); font-size: 0.82rem; }
+    .score-recap-table th { background: var(--graphite); color: var(--gold); font-size: 0.65rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid var(--gold-border); }
+    .score-recap-table td { padding: 0.65rem 1rem; border-bottom: 1px solid var(--smoke); color: var(--pearl); vertical-align: middle; }
+    .score-recap-table tr:last-child td { border-bottom: none; }
+    .score-recap-table tr:hover td { background: var(--graphite); }
+    .score-pill { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.75rem; font-weight: 700; }
+    .score-pill-1 { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger); }
+    .score-pill-2 { background: rgba(243,156,18,0.1); color: var(--warning); border: 1px solid var(--warning); }
+    .score-pill-3 { background: var(--success-bg); color: var(--success); border: 1px solid var(--success); }
+    .score-pill-0 { background: var(--graphite); color: var(--silver); border: 1px solid var(--smoke); }
+
+    /* ===== CERTIFICAT ===== */
+    #certificat { padding: 60px 0; background: var(--obsidian); border-top: 1px solid var(--gold-border); }
+    .certificate-wrapper { max-width: 820px; margin: 0 auto; }
+    .certificate {
+      background: linear-gradient(145deg, #0D0B08 0%, #1A1609 50%, #0D0B08 100%);
+      border: 3px solid var(--gold);
+      border-radius: 16px; padding: 3.5rem;
+      position: relative; overflow: hidden;
+      box-shadow: 0 0 80px rgba(201,168,76,0.2), 0 30px 60px rgba(0,0,0,0.8);
+    }
+    .certificate::before, .certificate::after {
+      content: ''; position: absolute; width: 60px; height: 60px;
+      border: 2px solid rgba(201,168,76,0.5);
+    }
+    .certificate::before { top: 15px; left: 15px; border-right: none; border-bottom: none; }
+    .certificate::after  { bottom: 15px; right: 15px; border-left: none; border-top: none; }
+    .cert-bg-pattern {
+      position: absolute; inset: 0; opacity: 0.04;
+      background-image: repeating-linear-gradient(45deg, transparent, transparent 20px, rgba(201,168,76,0.5) 20px, rgba(201,168,76,0.5) 21px);
+    }
+    .cert-corner { position: absolute; width: 30px; height: 30px; border: 1px solid rgba(201,168,76,0.3); }
+    .cert-corner-tl { top: 20px; left: 20px; border-right: none; border-bottom: none; }
+    .cert-corner-tr { top: 20px; right: 20px; border-left: none; border-bottom: none; }
+    .cert-corner-bl { bottom: 20px; left: 20px; border-right: none; border-top: none; }
+    .cert-corner-br { bottom: 20px; right: 20px; border-left: none; border-top: none; }
+    .cert-logo { font-family: var(--font-serif); font-size: 1.8rem; font-weight: 900; letter-spacing: 0.15em; color: var(--ivory); text-transform: uppercase; margin-bottom: 0.2rem; }
+    .cert-logo span { color: var(--gold); }
+    .cert-institution { font-family: var(--font-sans); font-size: 0.65rem; font-weight: 600; letter-spacing: 0.4em; text-transform: uppercase; color: var(--gold); margin-bottom: 2rem; }
+    .cert-title-main { font-family: var(--font-alt); font-size: 2.2rem; font-weight: 400; font-style: italic; color: var(--gold); line-height: 1.2; margin-bottom: 0.5rem; }
+    .cert-title-sub { font-family: var(--font-sans); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.35em; text-transform: uppercase; color: var(--silver); }
+    .cert-divider { width: 100%; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), rgba(201,168,76,0.5), transparent); margin: 2rem 0; }
+    .cert-certifie { font-family: var(--font-sans); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.35em; text-transform: uppercase; color: var(--silver); margin-bottom: 0.5rem; }
+    .cert-candidat-name { font-family: var(--font-serif); font-size: 2.8rem; font-weight: 700; color: var(--ivory); margin-bottom: 0.5rem; line-height: 1.1; }
+    .cert-result-line { font-family: var(--font-alt); font-size: 1.1rem; font-style: italic; color: var(--silver); margin-bottom: 2rem; }
+    .cert-score-box { display: inline-flex; align-items: center; gap: 1.5rem; background: rgba(201,168,76,0.08); border: 1px solid var(--gold-border); border-radius: 12px; padding: 1.2rem 2rem; margin-bottom: 2rem; }
+    .cert-score-num { font-family: var(--font-serif); font-size: 3rem; font-weight: 700; color: var(--gold); line-height: 1; }
+    .cert-mention { text-align: left; }
+    .cert-mention-label { font-family: var(--font-sans); font-size: 0.6rem; font-weight: 700; letter-spacing: 0.25em; text-transform: uppercase; color: var(--silver); }
+    .cert-mention-value { font-family: var(--font-sans); font-size: 1.1rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+    .cert-jury-section { display: flex; justify-content: space-around; margin-top: 1rem; }
+    .cert-jury-block { text-align: center; }
+    .cert-jury-name { font-family: var(--font-serif); font-size: 1rem; font-weight: 500; color: var(--ivory); margin-bottom: 0.2rem; }
+    .cert-jury-label { font-family: var(--font-sans); font-size: 0.6rem; font-weight: 600; letter-spacing: 0.25em; text-transform: uppercase; color: var(--silver); }
+    .cert-signature-line { width: 120px; height: 1px; background: var(--silver); margin: 0.6rem auto 0.3rem; }
+    .cert-footer-info { font-family: var(--font-sans); font-size: 0.72rem; color: var(--silver); margin-top: 0.5rem; }
+    .cert-seal { width: 80px; height: 80px; border-radius: 50%; border: 2px solid var(--gold); display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(201,168,76,0.08); }
+    .cert-seal-text { font-family: var(--font-sans); font-size: 0.55rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); text-align: center; line-height: 1.3; }
+    .cert-seal-icon { font-size: 1.6rem; color: var(--gold); }
+
+    /* ===== SECTION TITLES ===== */
+    .section-eyebrow { font-family: var(--font-sans); font-size: 0.65rem; font-weight: 700; letter-spacing: 0.35em; text-transform: uppercase; color: var(--gold); display: block; margin-bottom: 0.75rem; }
+    .section-title { font-family: var(--font-serif); font-size: clamp(1.8rem, 3.5vw, 2.5rem); color: var(--ivory); margin-bottom: 0.5rem; }
+    .section-title em { color: var(--gold); font-style: italic; }
+    .section-subtitle { font-family: var(--font-alt); font-size: 1.1rem; color: var(--silver); font-style: italic; max-width: 600px; }
+
+    /* ===== FOOTER ===== */
+    #main-footer { background: var(--charcoal); border-top: 1px solid var(--gold-border); padding: 2rem 0; text-align: center; }
+    .footer-brand { font-family: var(--font-serif); font-size: 1.3rem; font-weight: 900; letter-spacing: 0.15em; color: var(--ivory); text-transform: uppercase; margin-bottom: 0.5rem; }
+    .footer-brand span { color: var(--gold); }
+    .footer-text { font-family: var(--font-sans); font-size: 0.75rem; color: var(--silver); line-height: 1.8; }
+
+    /* ===== BADGES THÈME ARDUINO ===== */
+    .theme-badge { display: inline-block; font-family: var(--font-sans); font-size: 0.6rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; padding: 0.15rem 0.5rem; border-radius: 10px; margin-right: 0.4rem; }
+    .theme-arduino  { background: rgba(46,204,113,0.1);  color: #56D364; border: 1px solid rgba(86,211,100,0.3); }
+    .theme-elec     { background: rgba(243,156,18,0.15); color: #FFA657; border: 1px solid rgba(255,166,87,0.3); }
+    .theme-code     { background: rgba(121,192,255,0.1); color: #79C0FF; border: 1px solid rgba(121,192,255,0.3); }
+    .theme-ide      { background: rgba(253,224,98,0.1);  color: #E3B341; border: 1px solid rgba(227,179,65,0.3); }
+    .theme-peda     { background: rgba(210,168,255,0.1); color: #D2A8FF; border: 1px solid rgba(210,168,255,0.3); }
+    .theme-ref      { background: rgba(86,211,100,0.08); color: #7EE787; border: 1px solid rgba(126,231,135,0.3); }
+    .theme-pro      { background: rgba(201,168,76,0.1);  color: var(--gold); border: 1px solid var(--gold-border); }
+    .theme-secu     { background: rgba(231,76,60,0.15);  color: #FFA198; border: 1px solid rgba(255,161,152,0.3); }
+
+    /* ===== ANIMATIONS ===== */
+    .fade-up { opacity: 0; transform: translateY(20px); animation: fadeUp 0.6s ease-out forwards; }
+    @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+    .fade-up:nth-child(1) { animation-delay: 0.1s; }
+    .fade-up:nth-child(2) { animation-delay: 0.2s; }
+    .fade-up:nth-child(3) { animation-delay: 0.3s; }
+
+    /* ===== TOAST ===== */
+    .toast-luxury { background: var(--carbon); border: 1px solid var(--gold-border); border-radius: var(--radius-lg); color: var(--pearl); min-width: 300px; }
+    .toast-luxury .toast-header { background: var(--graphite); color: var(--gold); border-bottom: 1px solid var(--gold-border); border-radius: var(--radius-lg) var(--radius-lg) 0 0; font-family: var(--font-sans); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.15em; }
+    .toast-luxury .toast-body { font-family: var(--font-sans); font-size: 0.85rem; }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 767px) {
+      .question-header { flex-wrap: wrap; }
+      .certificate { padding: 2rem 1.5rem; }
+      .cert-candidat-name { font-size: 2rem; }
+      .cert-title-main { font-size: 1.5rem; }
+      .cert-jury-section { flex-direction: column; gap: 1.5rem; align-items: center; }
+      .cert-score-box { flex-direction: column; gap: 0.8rem; padding: 1rem; }
+    }
+
+    /* ===== IMPRESSION ===== */
+    @page { size: A4 portrait; margin: 14mm 12mm; }
+    @media print {
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      html, body { width: 100% !important; margin: 0 !important; padding: 0 !important; background: #fff !important; background-image: none !important; overflow: visible !important; }
+      #main-header, #main-footer, #hero, #candidat-form, #questions, #resultats, #certificat .print-controls, #certificat > .container > .text-center, .toast-container, #backTop { display: none !important; }
+      #main-content, #certificat { display: block !important; width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; background: transparent !important; border: none !important; }
+      #certificat > .container { width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+      #print-target, .certificate-wrapper { display: block !important; width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; min-height: unset !important; }
+      .certificate { width: 100% !important; max-width: 100% !important; height: auto !important; min-height: unset !important; margin: 0 !important; padding: 2.2rem 2.8rem !important; border-radius: 4px !important; box-shadow: none !important; overflow: visible !important; display: block !important; break-inside: avoid !important; page-break-inside: avoid !important; background: #FEFCF6 !important; background-image: none !important; border: 2pt solid #B8963C !important; outline: 0.5pt solid rgba(184,150,60,0.4) !important; outline-offset: -6pt !important; }
+      .certificate::before, .certificate::after { border-color: #B8963C !important; background: transparent !important; }
+      .cert-bg-pattern { display: none !important; }
+      .cert-corner { border-color: rgba(184,150,60,0.5) !important; }
+      .cert-logo { font-size: 2.2rem !important; letter-spacing: 0.2em !important; color: #1A1609 !important; margin-bottom: 0.3rem !important; }
+      .cert-logo span { color: #8B6914 !important; }
+      .cert-institution { font-size: 0.76rem !important; letter-spacing: 0.35em !important; color: #8B6914 !important; margin-bottom: 1.2rem !important; }
+      .cert-title-main { font-size: 2.4rem !important; color: #8B6914 !important; margin-bottom: 0.4rem !important; }
+      .cert-title-sub { font-size: 0.8rem !important; letter-spacing: 0.3em !important; color: #555550 !important; }
+      .gold-divider { background: linear-gradient(90deg, transparent, #B8963C, transparent) !important; }
+      .cert-divider { margin: 1.2rem 0 !important; }
+      .cert-certifie { font-size: 0.8rem !important; letter-spacing: 0.35em !important; color: #666660 !important; margin-bottom: 0.4rem !important; }
+      .cert-candidat-name { font-size: 3.2rem !important; color: #1A1609 !important; margin-bottom: 0.4rem !important; line-height: 1.1 !important; }
+      .cert-result-line { font-size: 1.1rem !important; color: #555550 !important; margin-bottom: 1.2rem !important; }
+      .cert-score-box { padding: 1rem 2rem !important; margin-bottom: 1.2rem !important; border: 1pt solid #B8963C !important; background: rgba(184,150,60,0.07) !important; gap: 1.6rem !important; }
+      .cert-score-num { font-size: 3.4rem !important; color: #8B6914 !important; line-height: 1 !important; }
+      .cert-mention-label { font-size: 0.7rem !important; color: #666660 !important; letter-spacing: 0.25em !important; }
+      .cert-mention-value { font-size: 1.2rem !important; letter-spacing: 0.12em !important; filter: brightness(0.75) !important; }
+      .cert-seal { width: 85px !important; height: 85px !important; border: 2pt solid #B8963C !important; background: rgba(184,150,60,0.08) !important; }
+      .cert-seal-icon { font-size: 1.8rem !important; color: #8B6914 !important; }
+      .cert-seal-text { font-size: 0.58rem !important; color: #8B6914 !important; line-height: 1.4 !important; }
+      #certStatusLine { font-size: 1.1rem !important; margin-top: 0.4rem !important; }
+      #certStatusLine span { filter: brightness(0.7) !important; }
+      .cert-jury-section { margin-top: 0.8rem !important; }
+      .cert-jury-name { font-size: 1.1rem !important; color: #1A1609 !important; }
+      .cert-jury-label { font-size: 0.7rem !important; color: #666660 !important; letter-spacing: 0.25em !important; }
+      .cert-signature-line { background: #999994 !important; margin: 0.5rem auto 0.25rem !important; }
+      .cert-footer-info { font-size: 0.72rem !important; color: #888883 !important; margin-top: 0.6rem !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<header id="main-header" role="banner" aria-label="En-tête principal">
+  <nav class="navbar navbar-expand-lg py-2" role="navigation" aria-label="Navigation principale">
+    <div class="container">
+      <a href="#hero" class="navbar-brand d-flex align-items-center gap-3"
+         aria-label="Oral Jury Médiateur Numérique — Arduino LED — MODE 83">
+        <div>
+          <span class="navbar-brand-text">ARDUINO<span> · LED</span></span>
+          <span class="brand-tagline">Oral Jury Médiateur Numérique Niveau 5 · 2026</span>
+        </div>
+      </a>
+      <div class="d-none d-lg-flex mx-auto align-items-center gap-2">
+        <span class="badge-mn" aria-label="Titre professionnel Médiateur Numérique Niveau 5">
+          <i class="bi bi-cpu me-1" aria-hidden="true"></i>Médiateur Numérique — Arduino Uno R3
+        </span>
+      </div>
+      <div class="d-flex align-items-center gap-3">
+        <div class="d-none d-md-flex align-items-center gap-2">
+          <span style="font-family:var(--font-sans);font-size:0.7rem;color:var(--silver);">Progression :</span>
+          <span id="navProgress" style="font-family:var(--font-sans);font-size:0.75rem;font-weight:700;color:var(--gold);" aria-live="polite" aria-label="Questions répondues">0 / 15</span>
+        </div>
+        <button class="btn-outline-gold" onclick="scrollToResults()" aria-label="Voir les résultats" style="padding:0.4rem 1rem">
+          <i class="bi bi-bar-chart me-1" aria-hidden="true"></i>Résultats
+        </button>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<main role="main" id="main-content" aria-label="Contenu principal — Oral Jury Médiateur Numérique">
+
+<!-- ===== HERO ===== -->
+<section id="hero" role="region" aria-labelledby="heroTitle" aria-describedby="heroSubtitle">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <p class="hero-eyebrow fade-up" aria-hidden="true">
+          ✦ MODE 83 · Draguignan · Formation Médiateur Numérique Niveau 5 — 2026
+        </p>
+        <h1 id="heroTitle" class="hero-title fade-up">
+          Simulation d'<em>oral</em> de jury
+        </h1>
+        <p id="heroSubtitle" class="hero-subtitle fade-up">
+          Préparez sereinement votre passage devant le jury du titre professionnel
+          <strong style="color:var(--ivory)">Médiateur Numérique (RNCP 40695)</strong>.
+          Répondez aux 15 questions sur votre projet
+          <em>Arduino Uno R3 — Clignotement d'une LED</em>, consultez les réponses attendues
+          et obtenez votre certificat de simulation.
+        </p>
+        <div class="d-flex flex-wrap gap-3 mt-3 fade-up">
+          <a href="#candidat-form" class="btn-gold" aria-label="Commencer l'oral">
+            <i class="bi bi-play-circle me-2" aria-hidden="true"></i>Commencer l'oral
+          </a>
+          <a href="#questions" class="btn-outline-gold" aria-label="Accéder directement aux questions">
+            <i class="bi bi-question-circle me-2" aria-hidden="true"></i>Questions
+          </a>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="row g-3">
+          <div class="col-6">
+            <article class="stat-card" role="article">
+              <div class="stat-number" aria-label="15 questions">15</div>
+              <div class="stat-label">Questions jury</div>
+            </article>
+          </div>
+          <div class="col-6">
+            <article class="stat-card" role="article">
+              <div class="stat-number" aria-label="6 parties">6</div>
+              <div class="stat-label">Parties couvertes</div>
+            </article>
+          </div>
+          <div class="col-6">
+            <article class="stat-card" role="article">
+              <div class="stat-number" aria-label="Seuil de validation 70 pourcents">70%</div>
+              <div class="stat-label">Seuil validation</div>
+            </article>
+          </div>
+          <div class="col-6">
+            <article class="stat-card" role="article">
+              <div class="stat-number" aria-label="Niveau 5 européen">Niv.5</div>
+              <div class="stat-label">RNCP 40695</div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FORMULAIRE CANDIDAT ===== -->
+<section id="candidat-form" role="region" aria-labelledby="formTitle">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="section-eyebrow" aria-hidden="true">Étape 1</span>
+      <h2 id="formTitle" class="section-title">Identité du <em>candidat</em></h2>
+      <div class="gold-divider" aria-hidden="true"></div>
+      <p class="section-subtitle mx-auto mt-2">Renseignez vos informations avant de commencer l'évaluation.</p>
+    </div>
+    <div class="form-luxury" style="max-width:700px;margin:0 auto;">
+      <div class="row g-4">
+        <div class="col-md-6">
+          <label class="form-label-luxury" for="candidatPrenom"><i class="bi bi-person me-1" aria-hidden="true"></i>Prénom du candidat</label>
+          <input type="text" id="candidatPrenom" class="input-luxury" placeholder="Votre prénom" autocomplete="given-name" aria-required="true" aria-label="Prénom du candidat" oninput="updateCertificate()" />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label-luxury" for="candidatNom"><i class="bi bi-person me-1" aria-hidden="true"></i>Nom du candidat</label>
+          <input type="text" id="candidatNom" class="input-luxury" placeholder="Votre nom de famille" autocomplete="family-name" aria-required="true" aria-label="Nom du candidat" oninput="updateCertificate()" />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label-luxury" for="jury1"><i class="bi bi-person-badge me-1" aria-hidden="true"></i>Membre du jury 1</label>
+          <input type="text" id="jury1" class="input-luxury" placeholder="Nom complet du jury 1" aria-label="Nom du premier membre du jury" oninput="updateCertificate()" />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label-luxury" for="jury2"><i class="bi bi-person-badge me-1" aria-hidden="true"></i>Membre du jury 2</label>
+          <input type="text" id="jury2" class="input-luxury" placeholder="Nom complet du jury 2" aria-label="Nom du second membre du jury" oninput="updateCertificate()" />
+        </div>
+        <div class="col-12 text-center mt-2">
+          <button class="btn-gold" onclick="startExam()" aria-label="Démarrer l'évaluation">
+            <i class="bi bi-cpu me-2" aria-hidden="true"></i>Démarrer l'évaluation
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== QUESTIONS ===== -->
+<section id="questions" role="region" aria-labelledby="questionsTitle">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="section-eyebrow" aria-hidden="true">Étape 2</span>
+      <h2 id="questionsTitle" class="section-title">Les <em>15 questions</em> du jury</h2>
+      <div class="gold-divider" aria-hidden="true"></div>
+      <p class="section-subtitle mx-auto mt-2">Cliquez sur chaque question pour révéler la réponse attendue, puis attribuez une note.</p>
+    </div>
+
+    <!-- Barre de progression -->
+    <div class="mb-4" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Progression de l'évaluation">
+      <div class="progress-track"><div class="progress-fill" id="progressBar" style="width:0%"></div></div>
+      <p style="font-family:var(--font-sans);font-size:0.72rem;color:var(--silver);text-align:right;margin-top:0.3rem;" id="progressText">0 / 15 questions évaluées</p>
+    </div>
+
+    <!-- ======================================================
+         Q1 — Présentation du projet
+    ====================================================== -->
+    <article class="question-card" id="q1" role="article" aria-labelledby="q1-title">
+      <div class="question-header" onclick="toggleQuestion('q1')" role="button" tabindex="0"
+           aria-expanded="false" aria-controls="q1-body"
+           onkeydown="if(event.key==='Enter'||event.key===' ')toggleQuestion('q1')">
+        <div class="question-number" aria-hidden="true">1</div>
+        <div style="flex:1">
+          <div class="mb-1"><span class="theme-badge theme-arduino">Arduino</span><span class="theme-badge theme-peda">Pédagogie</span></div>
+          <p id="q1-title" class="question-text">
+            Présentez votre projet Arduino. Pourquoi avoir choisi le clignotement d'une LED
+            comme projet fil rouge pour un atelier de médiation numérique ?
+          </p>
+        </div>
+        <i class="bi bi-chevron-down question-chevron" aria-hidden="true"></i>
+      </div>
+      <div id="q1-body" class="question-body">
+        <div class="answer-panel">
+          <p class="answer-panel-title"><i class="bi bi-check-circle-fill"></i>Réponse attendue</p>
+          <p>Le clignotement d'une LED est le <strong style="color:var(--ivory)">« Hello World »</strong> de l'électronique maker. C'est le premier projet recommandé pour débuter avec Arduino car :</p>
+          <ul>
+            <li>Il est <strong style="color:var(--ivory)">simple à réaliser</strong> — peu de composants, coût très faible (~10€)</li>
+            <li>Il illustre <strong style="color:var(--ivory)">toute la chaîne maker</strong> : câblage → code → téléversement → observation</li>
+            <li>Il est <strong style="color:var(--ivory)">accessible à tous publics</strong>, même sans culture technique préalable</li>
+            <li>Il permet une <strong style="color:var(--ivory)">progression pédagogique</strong> : on peut complexifier avec des extensions (Morse, feux tricolores, bouton…)</li>
+            <li>Il incarne la vision de la <strong style="color:var(--ivory)">médiation numérique citoyenne</strong> : Arduino est open source, ~20€, utilisé dans les FabLabs du monde entier</li>
+          </ul>
+        </div>
+        <div class="code-panel">
+          <div class="code-panel-header"><div class="code-dots" aria-hidden="true"><div class="code-dot code-dot-r"></div><div class="code-dot code-dot-y"></div><div class="code-dot code-dot-g"></div></div><span class="code-panel-title"><i class="bi bi-lightbulb"></i>Analogie pédagogique</span></div>
+<pre><code><span class="cm">// « Hello World » comparatif — tous langages commencent par l'essentiel :</span>
+
+<span class="cm">// Python :</span>  <span class="fn">print</span>(<span class="st">"Hello World"</span>)
+
+<span class="cm">// Web :</span>    <span class="tg">&lt;h1&gt;</span>Hello World<span class="tg">&lt;/h1&gt;</span>
+
+<span class="cm">// Arduino : LED qui clignote → signal visible, physique, immédiat</span>
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="fn">digitalWrite</span>(<span class="nu">13</span>, <span class="kw">HIGH</span>);  <span class="cm">// « Je suis en vie ! »</span>
+  <span class="fn">delay</span>(<span class="nu">1000</span>);
+  <span class="fn">digitalWrite</span>(<span class="nu">13</span>, <span class="kw">LOW</span>);
+  <span class="fn">delay</span>(<span class="nu">1000</span>);
+}</code></pre>
+        </div>
+        <div class="file-panel">
+          <p class="file-panel-title"><i class="bi bi-collection-play"></i>Diapositives de référence</p>
+          <span class="file-path">Slide 01 / 15</span> — Titre : Arduino Uno R3 — Clignotement d'une LED<br>
+          <span class="file-path">Slide 02 / 15</span> — Sommaire & objectifs de la présentation<br>
+          <span class="file-path">Slide 03 / 15</span> — Parcours & contexte de formation
+        </div>
+        <div class="score-zone"><span class="score-zone-label">Note du jury :</span>
+          <button class="score-btn score-btn-1" onclick="setScore('q1',1,this)">1 — Insuffisant</button>
+          <button class="score-btn score-btn-2" onclick="setScore('q1',2,this)">2 — Partiel</button>
+          <button class="score-btn score-btn-3" onclick="setScore('q1',3,this)">3 — Maîtrisé ✓</button>
+        </div>
+      </div>
+    </article>
+
+    <!-- Q2 — Carte Arduino Uno R3 -->
+    <article class="question-card" id="q2" role="article" aria-labelledby="q2-title">
+      <div class="question-header" onclick="toggleQuestion('q2')" role="button" tabindex="0"
+           aria-expanded="false" aria-controls="q2-body"
+           onkeydown="if(event.key==='Enter'||event.key===' ')toggleQuestion('q2')">
+        <div class="question-number" aria-hidden="true">2</div>
+        <div style="flex:1">
+          <div class="mb-1"><span class="theme-badge theme-arduino">Carte Arduino</span><span class="theme-badge theme-elec">Matériel</span></div>
+          <p id="q2-title" class="question-text">
+            Décrivez les caractéristiques techniques de la carte Arduino Uno R3.
+            Quel est le rôle du microcontrôleur ATmega328P ?
+          </p>
+        </div>
+        <i class="bi bi-chevron-down question-chevron" aria-hidden="true"></i>
+      </div>
+      <div id="q2-body" class="question-body">
+        <div class="answer-panel">
+          <p class="answer-panel-title"><i class="bi bi-check-circle-fill"></i>Réponse attendue</p>
+          <p>L'<strong style="color:var(--ivory)">Arduino Uno R3</strong> est une carte de développement open source basée sur le microcontrôleur ATmega328P :</p>
+          <ul>
+            <li><strong style="color:var(--ivory)">Processeur :</strong> ATmega328P — microcontrôleur 8 bits, fréquence 16 MHz, mémoire Flash 32 Ko, RAM 2 Ko</li>
+            <li><strong style="color:var(--ivory)">14 broches numériques</strong> (D0–D13), dont 6 en PWM — la broche D13 est directement reliée à la LED intégrée</li>
+            <li><strong style="color:var(--ivory)">6 entrées analogiques</strong> (A0–A5) pour connecter des capteurs</li>
+            <li><strong style="color:var(--ivory)">Alimentation :</strong> USB 5V ou jack 7–12V — poids 25g</li>
+            <li><strong style="color:var(--ivory)">Open Source & accessible :</strong> logiciel libre, communauté mondiale, prix ~20€</li>
+          </ul>
+          <p>Analogie pédagogique : <em style="color:var(--gold)">« L'Arduino, c'est comme un cerveau miniature qu'on programme pour contrôler des objets du monde réel — exactement comme un interrupteur intelligent. »</em></p>
+        </div>
+        <div class="code-panel">
+          <div class="code-panel-header"><div class="code-dots" aria-hidden="true"><div class="code-dot code-dot-r"></div><div class="code-dot code-dot-y"></div><div class="code-dot code-dot-g"></div></div><span class="code-panel-title"><i class="bi bi-cpu"></i>Broche D13 — LED intégrée</span></div>
+<pre><code><span class="cm">// La broche D13 est spéciale : elle est connectée à la LED intégrée</span>
+<span class="cm">// sur la carte Arduino (LED étiquetée "L").</span>
+<span class="cm">// On peut donc tester sans aucun câblage !</span>
+
+<span class="kw">const int</span> <span class="at">LED_INTEGREE</span> = <span class="nu">13</span>;  <span class="cm">// Même valeur que LED_BUILTIN</span>
+
+<span class="cm">// Équivalent : const int LED_INTEGREE = LED_BUILTIN;</span>
+<span class="cm">// LED_BUILTIN est une constante prédéfinie par Arduino</span>
+
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  <span class="fn">pinMode</span>(<span class="at">LED_INTEGREE</span>, <span class="kw">OUTPUT</span>);
+}</code></pre>
+        </div>
+        <div class="file-panel">
+          <p class="file-panel-title"><i class="bi bi-collection-play"></i>Diapositive de référence</p>
+          <span class="file-path">Slide 04 / 15</span> — Carte Arduino Uno R3 — Présentation technique<br>
+          Points clés : ATmega328P · 14 broches numériques · D13=LED · Open Source · ~20€
+        </div>
+        <div class="score-zone"><span class="score-zone-label">Note du jury :</span>
+          <button class="score-btn score-btn-1" onclick="setScore('q2',1,this)">1 — Insuffisant</button>
+          <button class="score-btn score-btn-2" onclick="setScore('q2',2,this)">2 — Partiel</button>
+          <button class="score-btn score-btn-3" onclick="setScore('q2',3,this)">3 — Maîtrisé ✓</button>
+        </div>
+      </div>
+    </article>
+
+    <!-- Q3 — Composants -->
+    <article class="question-card" id="q3" role="article" aria-labelledby="q3-title">
+      <div class="question-header" onclick="toggleQuestion('q3')" role="button" tabindex="0"
+           aria-expanded="false" aria-controls="q3-body"
+           onkeydown="if(event.key==='Enter'||event.key===' ')toggleQuestion('q3')">
+        <div class="question-number" aria-hidden="true">3</div>
+        <div style="flex:1">
+          <div class="mb-1"><span class="theme-badge theme-elec">Matériel</span><span class="theme-badge theme-arduino">Composants</span></div>
+          <p id="q3-title" class="question-text">
+            Citez tous les composants nécessaires pour réaliser le projet.
+            Quel est le rôle précis de chaque composant ?
+          </p>
+        </div>
+        <i class="bi bi-chevron-down question-chevron" aria-hidden="true"></i>
+      </div>
+      <div id="q3-body" class="question-body">
+        <div class="answer-panel">
+          <p class="answer-panel-title"><i class="bi bi-check-circle-fill"></i>Réponse attendue — Kit complet ~10 à 25€</p>
+          <ul>
+            <li><strong style="color:var(--ivory)">Arduino Uno R3 (~20€)</strong> — Le cerveau du projet, carte principale avec microcontrôleur ATmega328P</li>
+            <li><strong style="color:var(--ivory)">LED rouge 5mm (~0,10€)</strong> — Le composant lumineux à contrôler. Tension directe 2V, courant max 20mA. Possède une anode (+, patte longue) et une cathode (−, patte courte)</li>
+            <li><strong style="color:var(--ivory)">Résistance 220Ω (~0,05€)</strong> — Protection de la LED contre la surintensité. Code couleur : Rouge-Rouge-Marron-Or (±5%)</li>
+            <li><strong style="color:var(--ivory)">Breadboard 400 pts (~2€)</strong> — Platine de prototypage sans soudure. Réutilisable à l'infini</li>
+            <li><strong style="color:var(--ivory)">Câbles Dupont M/M (~1€)</strong> — Connexions entre composants. Convention : Rouge=5V, Noir=GND, Jaune/Vert=signal</li>
+            <li><strong style="color:var(--ivory)">IDE Arduino 2.x (Gratuit)</strong> — Logiciel de programmation. Téléchargeable sur arduino.cc</li>
+          </ul>
+          <p style="margin-top:0.5rem"><strong style="color:var(--gold)">🖥 Alternative pédagogique :</strong> Simulation gratuite sur <code style="color:var(--code-text)">tinkercad.com</code> — idéale si le matériel physique n'est pas disponible.</p>
+        </div>
+        <div class="file-panel">
+          <p class="file-panel-title"><i class="bi bi-collection-play"></i>Diapositive de référence</p>
+          <span class="file-path">Slide 05 / 15</span> — Liste des composants — Kit complet ~10 à 25€<br>
+          Points clés : Arduino · LED rouge · Résistance 220Ω · Breadboard · Câbles Dupont · IDE gratuit
+        </div>
+        <div class="score-zone"><span class="score-zone-label">Note du jury :</span>
+          <button class="score-btn score-btn-1" onclick="setScore('q3',1,this)">1 — Insuffisant</button>
+          <button class="score-btn score-btn-2" onclick="setScore('q3',2,this)">2 — Partiel</button>
+          <button class="score-btn score-btn-3" onclick="setScore('q3',3,this)">3 — Maîtrisé ✓</button>
+        </div>
+      </div>
+    </article>
+
+    <!-- Q4 — Câblage -->
+    <article class="question-card" id="q4" role="article" aria-labelledby="q4-title">
+      <div class="question-header" onclick="toggleQuestion('q4')" role="button" tabindex="0"
+           aria-expanded="false" aria-controls="q4-body"
+           onkeydown="if(event.key==='Enter'||event.key===' ')toggleQuestion('q4')">
+        <div class="question-number" aria-hidden="true">4</div>
+        <div style="flex:1">
+          <div class="mb-1"><span class="theme-badge theme-elec">Câblage</span><span class="theme-badge theme-arduino">Circuit</span></div>
+          <p id="q4-title" class="question-text">
+            Expliquez le circuit électronique du projet. Comment connecte-t-on
+            la broche D13 de l'Arduino à la LED, et pourquoi ce sens ?
+          </p>
+        </div>
+        <i class="bi bi-chevron-down question-chevron" aria-hidden="true"></i>
+      </div>
+      <div id="q4-body" class="question-body">
+        <div class="answer-panel">
+          <p class="answer-panel-title"><i class="bi bi-check-circle-fill"></i>Réponse attendue</p>
+          <p>Le circuit électronique suit une chaîne <strong style="color:var(--ivory)">en série</strong> :</p>
+          <ul>
+            <li><code style="color:var(--code-text)">D13</code> → <code style="color:var(--code-text)">Résistance 220Ω</code> → <code style="color:var(--code-text)">LED (anode +)</code> → <code style="color:var(--code-text)">LED (cathode −)</code> → <code style="color:var(--code-text)">GND</code></li>
+            <li>Le courant circule du <strong style="color:var(--ivory)">+ vers le −</strong> en passant par tous les composants</li>
+            <li>La <strong style="color:var(--ivory)">patte longue de la LED (anode +)</strong> se connecte côté D13/résistance</li>
+            <li>La <strong style="color:var(--ivory)">patte courte (cathode −)</strong> se connecte côté GND</li>
+            <li>Sur le breadboard, les colonnes + et − des rails sont utilisées pour la distribution de l'alimentation</li>
+          </ul>
+        </div>
+        <div class="code-panel">
+          <div class="code-panel-header"><div class="code-dots" aria-hidden="true"><div class="code-dot code-dot-r"></div><div class="code-dot code-dot-y"></div><div class="code-dot code-dot-g"></div></div><span class="code-panel-title"><i class="bi bi-diagram-3"></i>Schéma ASCII du circuit</span></div>
+<pre><code><span class="cm">┌─────────────────────────────────────────────────────┐</span>
+<span class="cm">│              ARDUINO UNO R3                         │</span>
+<span class="cm">│                                                     │</span>
+<span class="cm">│  D13 ──────┐                                        │</span>
+<span class="cm">│            │                                        │</span>
+<span class="cm">│  GND ──────┤                                        │</span>
+<span class="cm">└────────────┼────────────────────────────────────────┘</span>
+             <span class="cm">│         BREADBOARD</span>
+             <span class="cm">│</span>
+<span class="tg">[D13]</span> ──── <span class="fn">[220Ω]</span> ──── <span class="at">[LED anode+]</span> ──── <span class="at">[LED cathode−]</span> ──── <span class="tg">[GND]</span>
+             <span class="cm">▲            ▲                 ▲</span>
+             <span class="cm">│            │                 │</span>
+          <span class="st">Résistance   Patte longue      Patte courte</span>
+          <span class="st">protection   (anode +)        (cathode −)</span></code></pre>
+        </div>
+        <div class="file-panel">
+          <p class="file-panel-title"><i class="bi bi-collection-play"></i>Diapositive de référence</p>
+          <span class="file-path">Slide 06 / 15</span> — Schéma de câblage électronique<br>
+          Points clés : D13 → 220Ω → LED anode+ → LED cathode− → GND · Sens du courant
+        </div>
+        <div class="score-zone"><span class="score-zone-label">Note du jury :</span>
+          <button class="score-btn score-btn-1" onclick="setScore('q4',1,this)">1 — Insuffisant</button>
+          <button class="score-btn score-btn-2" onclick="setScore('q4',2,this)">2 — Partiel</button>
+          <button class="score-btn score-btn-3" onclick="setScore('q4',3,this)">3 — Maîtrisé ✓</button>
+        </div>
+      </div>
+    </article>
+
+    <!-- Q5 — Résistance & sécurité -->
+    <article class="question-card" id="q5" role="article" aria-labelledby="q5-title">
+      <div class="question-header" onclick="toggleQuestion('q5')" role="button" tabindex="0"
+           aria-expanded="false" aria-controls="q5-body"
+           onkeydown="if(event.key==='Enter'||event.key===' ')toggleQuestion('q5')">
+        <div class="question-number" aria-hidden="true">5</div>
+        <div style="flex:1">
+          <div class="mb-1"><span class="theme-badge theme-elec">Électronique</span><span class="theme-badge theme-secu">Sécurité</span></div>
+          <p id="q5-title" class="question-text">
+            Quel est le rôle de la résistance 220Ω ? Que se passe-t-il si on l'oublie ?
+            Quelles règles de sécurité doit-on respecter lors du câblage ?
+          </p>
+        </div>
+        <i class="bi bi-chevron-down question-chevron" aria-hidden="true"></i>
+      </div>
+      <div id="q5-body" class="question-body">
+        <div class="answer-panel">
+          <p class="answer-panel-title"><i class="bi bi-check-circle-fill"></i>Réponse attendue</p>
+          <p><strong style="color:var(--ivory)">Rôle de la résistance :</strong> elle limite l'intensité du courant traversant la LED pour la protéger contre la surintensité.</p>
+          <ul>
+            <li>La LED supporte un courant <strong style="color:var(--ivory)">maximum de 20mA</strong>. L'Arduino fournit 5V sur la broche D13</li>
+            <li>Loi d'Ohm : <code style="color:var(--code-text)">I = U / R = (5V − 2V) / 220Ω ≈ 13,6mA</code> → valeur sûre</li>
+            <li><strong style="color:var(--ivory)">Sans résistance :</strong> le courant serait illimité, la LED chaufferait et brûlerait en quelques secondes, et la broche de l'Arduino pourrait être endommagée</li>
+          </ul>
+          <p><strong style="color:var(--gold)">⚠ Règle de sécurité fondamentale :</strong> toujours vérifier le câblage <em style="color:var(--ivory)">AVANT</em> d'alimenter la carte Arduino. Une fois l'alimentation coupée, on peut modifier le circuit en toute sécurité.</p>
+        </div>
+        <div class="code-panel">
+          <div class="code-panel-header"><div class="code-dots" aria-hidden="true"><div class="code-dot code-dot-r"></div><div class="code-dot code-dot-y"></div><div class="code-dot code-dot-g"></div></div><span class="code-panel-title"><i class="bi bi-calculator"></i>Calcul — Loi d'Ohm appliquée</span></div>
+<pre><code><span class="cm">// Calcul de la résistance nécessaire :</span>
+<span class="cm">// Loi d'Ohm : U = R × I → R = U / I</span>
+
+<span class="cm">// Tension disponible sur la broche D13 :</span>
+<span class="nu">U_source</span> = <span class="nu">5</span> V       <span class="cm">// tension fournie par l'Arduino</span>
+<span class="nu">U_led</span>    = <span class="nu">2</span> V       <span class="cm">// tension directe de la LED rouge</span>
+<span class="nu">U_R</span>      = <span class="nu">5</span> - <span class="nu">2</span> = <span class="nu">3</span> V  <span class="cm">// tension aux bornes de la résistance</span>
+
+<span class="cm">// Courant cible (sécuritaire) :</span>
+<span class="nu">I_cible</span>  = <span class="nu">0.015</span> A  <span class="cm">// 15 mA (max = 20 mA)</span>
+
+<span class="cm">// Résistance minimale :</span>
+<span class="nu">R_min</span> = <span class="nu">U_R</span> / <span class="nu">I_cible</span> = <span class="nu">3</span> / <span class="nu">0.015</span> = <span class="nu">200</span> Ω
+
+<span class="cm">// → On choisit 220Ω (valeur standard disponible, sûre)</span>
+<span class="cm">// Code couleur : Rouge-Rouge-Marron-Or (±5%)</span></code></pre>
+        </div>
+        <div class="file-panel">
+          <p class="file-panel-title"><i class="bi bi-collection-play"></i>Diapositive de référence</p>
+          <span class="file-path">Slide 06 / 15</span> — Circuit électronique & règles de sécurité<br>
+          Points clés : Rôle résistance · Loi d'Ohm · Règle : câbler AVANT d'alimenter
+        </div>
+        <div class="score-zone"><span class="score-zone-label">Note du jury :</span>
+          <button class="score-btn score-btn-1" onclick="setScore('q5',1,this)">1 — Insuffisant</button>
+          <button class="score-btn score-btn-2" onclick="setScore('q5',2,this)">2 — Partiel</button>
+          <button class="score-btn score-btn-3" onclick="setScore('q5',3,this)">3 — Maîtrisé ✓</button>
+        </div>
+      </div>
+    </article>
+
+    <!-- Q6 — Structure du code -->
+    <article class="question-card" id="q6" role="article" aria-labelledby="q6-title">
+      <div class="question-header" onclick="toggleQuestion('q6')" role="button" tabindex="0"
+           aria-expanded="false" aria-controls="q6-body"
+           onkeydown="if(event.key==='Enter'||event.key===' ')toggleQuestion('q6')">
+        <div class="question-number" aria-hidden="true">6</div>
+        <div style="flex:1">
+          <div class="mb-1"><span class="theme-badge theme-code">Code</span><span class="theme-badge theme-arduino">Structure</span></div>
+          <p id="q6-title" class="question-text">
+            Expliquez la structure d'un programme Arduino. Quelle est la différence
+            entre les fonctions <code style="color:var(--gold)">setup()</code> et <code style="color:var(--gold)">loop()</code> ?
+          </p>
+        </div>
+        <i class="bi bi-chevron-down question-chevron" aria-hidden="true"></i>
+      </div>
+      <div id="q6-body" class="question-body">
+        <div class="answer-panel">
+          <p class="answer-panel-title"><i class="bi bi-check-circle-fill"></i>Réponse attendue</p>
+          <p>Un programme Arduino (appelé <strong style="color:var(--ivory)">« sketch »</strong>) comporte toujours deux fonctions obligatoires :</p>
+          <ul>
+            <li><strong style="color:var(--ivory)">setup()</strong> — S'exécute <em>une seule fois</em> au démarrage de la carte (ou après un reset). C'est ici qu'on configure : déclaration des modes des broches, initialisation du port série, etc.</li>
+            <li><strong style="color:var(--ivory)">loop()</strong> — S'exécute <em>en boucle infinie</em> après setup(). C'est le comportement permanent du programme : allumer, attendre, éteindre, attendre, recommencer…</li>
+            <li>On peut aussi déclarer des <strong style="color:var(--ivory)">variables globales</strong> avant setup() pour les rendre accessibles dans les deux fonctions</li>
+          </ul>
+        </div>
+        <div class="code-panel">
+          <div class="code-panel-header"><div class="code-dots" aria-hidden="true"><div class="code-dot code-dot-r"></div><div class="code-dot code-dot-y"></div><div class="code-dot code-dot-g"></div></div><span class="code-panel-title"><i class="bi bi-code-slash"></i>arduino_blink.ino — Code complet commenté</span></div>
+<pre><code><span class="cm">// ┌─ DÉCLARATION DES VARIABLES ─────────────────────────────────────</span>
+<span class="kw">const int</span>  <span class="at">brocheLD</span>  =  <span class="nu">13</span> ;  <span class="cm">// Numéro de la broche reliée à la LED</span>
+
+<span class="cm">// ┌─ FONCTION setup() ─ S'exécute UNE SEULE FOIS au démarrage ───────</span>
+<span class="kw">void</span>  <span class="fn">setup</span> ()  {
+  <span class="fn">pinMode</span> ( <span class="at">brocheLD</span> ,  <span class="kw">OUTPUT</span> ) ;  <span class="cm">// Configure la broche en SORTIE</span>
+}  <span class="cm">// Fin de setup()</span>
+
+<span class="cm">// ┌─ FONCTION loop() ─ S'exécute EN BOUCLE infinie ──────────────────</span>
+<span class="kw">void</span>  <span class="fn">loop</span> ()  {
+  <span class="fn">digitalWrite</span> ( <span class="at">brocheLD</span> ,  <span class="kw">HIGH</span> ) ;  <span class="cm">// LED  →  ALLUMÉE</span>
+  <span class="fn">delay</span> ( <span class="nu">1000</span> ) ;                       <span class="cm">// Attendre  1000 ms  =  1 seconde</span>
+  <span class="fn">digitalWrite</span> ( <span class="at">brocheLD</span> ,  <span class="kw">LOW</span> ) ;   <span class="cm">// LED  →  ÉTEINTE</span>
+  <span class="fn">delay</span> ( <span class="nu">1000</span> ) ;                       <span class="cm">// Attendre  1000 ms  =  1 seconde</span>
+}  <span class="cm">// Fin de loop() — recommence depuis le début  ∞</span></code></pre>
+        </div>
+        <div class="file-panel">
+          <p class="file-panel-title"><i class="bi bi-collection-play"></i>Diapositive de référence</p>
+          <span class="file-path">Slide 07 / 15</span> — Code Arduino commenté — Les deux fonctions essentielles<br>
+          Points clés : setup() = 1 fois · loop() = boucle infinie · variables globales
+        </div>
+        <div class="score-zone"><span class="score-zone-label">Note du jury :</span>
+          <button class="score-btn score-btn-1" onclick="setScore('q6',1,this)">1 — Insuffisant</button>
+          <button class="score-btn score-btn-2" onclick="setScore('q6',2,this)">2 — Partiel</button>
+          <button class="score-btn score-btn-3" onclick="setScore('q6',3,this)">3 — Maîtrisé ✓</button>
+        </div>
+      </div>
+    </article>
+
+    <!-- Q7 — Instructions clés -->
+    <article class="question-card" id="q7" role="article" aria-labelledby="q7-title">
+      <div class="question-header" onclick="toggleQuestion('q7')" role="button" tabindex="0"
+           aria-expanded="false" aria-controls="q7-body"
+           onkeydown="if(event.key==='Enter'||event.key===' ')toggleQuestion('q7')">
+        <div class="question-number" aria-hidden="true">7</div>
+        <div style="flex:1">
+          <div class="mb-1"><span class="theme-badge theme-code">Programmation</span><span class="theme-badge theme-arduino">Instructions</span></div>
+          <p id="q7-title" class="question-text">
+            Expliquez le rôle des instructions <code style="color:var(--gold)">pinMode()</code>,
+            <code style="color:var(--gold)">digitalWrite()</code> et <code style="color:var(--gold)">delay()</code>
+            dans le programme de clignotement.
+          </p>
+        </div>
+        <i class="bi bi-chevron-down question-chevron" aria-hidden="true"></i>
+      </div>
+      <div id="q7-body" class="question-body">
+        <div class="answer-panel">
+          <p class="answer-panel-title"><i class="bi bi-check-circle-fill"></i>Réponse attendue</p>
+          <ul>
+            <li><code style="color:var(--code-text)">pinMode(broche, OUTPUT)</code> — Configure une broche en <strong style="color:var(--ivory)">mode SORTIE</strong>. Sans cette instruction, la broche ne sait pas si elle doit envoyer ou recevoir du courant. S'utilise dans setup().</li>
+            <li><code style="color:var(--code-text)">digitalWrite(broche, HIGH)</code> — Envoie un signal <strong style="color:var(--ivory)">HIGH (5 volts)</strong> sur la broche. La LED reçoit du courant et s'allume. Analogie : appuyer sur un interrupteur.</li>
+            <li><code style="color:var(--code-text)">digitalWrite(broche, LOW)</code> — Envoie un signal <strong style="color:var(--ivory)">LOW (0 volt)</strong>. La LED ne reçoit plus de courant et s'éteint. Analogie : relâcher l'interrupteur.</li>
+            <li><code style="color:var(--code-text)">delay(1000)</code> — Fait une <strong style="color:var(--ivory)">pause de 1000 ms = 1 seconde</strong>. Pendant ce temps, l'Arduino ne fait rien d'autre. C'est le paramètre qui contrôle la fréquence de clignotement.</li>
+          </ul>
+        </div>
+        <div class="code-panel">
+          <div class="code-panel-header"><div class="code-dots" aria-hidden="true"><div class="code-dot code-dot-r"></div><div class="code-dot code-dot-y"></div><div class="code-dot code-dot-g"></div></div><span class="code-panel-title"><i class="bi bi-code-slash"></i>Ligne par ligne — Décryptage</span></div>
+<pre><code><span class="cm">// ── pinMode() ──────────────────────────────────────────────────────</span>
+<span class="fn">pinMode</span>(<span class="at">brocheLD</span>, <span class="kw">OUTPUT</span>);
+<span class="cm">// → Broche 13 configurée en SORTIE (envoie du courant)</span>
+<span class="cm">// Si on mettait INPUT → la broche lirait un capteur</span>
+
+<span class="cm">// ── digitalWrite() ────────────────────────────────────────────────</span>
+<span class="fn">digitalWrite</span>(<span class="at">brocheLD</span>, <span class="kw">HIGH</span>);  <span class="cm">// 5V → LED s'ALLUME ✓</span>
+<span class="fn">digitalWrite</span>(<span class="at">brocheLD</span>, <span class="kw">LOW</span>);   <span class="cm">// 0V → LED s'ÉTEINT ✗</span>
+
+<span class="cm">// ── delay() ───────────────────────────────────────────────────────</span>
+<span class="fn">delay</span>(<span class="nu">1000</span>);   <span class="cm">// pause 1 seconde  (1000 ms)</span>
+<span class="fn">delay</span>(<span class="nu">500</span>);    <span class="cm">// pause 0,5 seconde</span>
+<span class="fn">delay</span>(<span class="nu">200</span>);    <span class="cm">// pause 0,2 seconde → clignotement rapide</span>
+<span class="fn">delay</span>(<span class="nu">100</span>);    <span class="cm">// pause 0,1 seconde → très rapide (stroboscope)</span></code></pre>
+        </div>
+        <div class="file-panel">
+          <p class="file-panel-title"><i class="bi bi-collection-play"></i>Diapositive de référence</p>
+          <span class="file-path">Slide 08 / 15</span> — Explications ligne par ligne — Chaque instruction décryptée<br>
+          Points clés : pinMode=configuration · digitalWrite=signal 5V/0V · delay=pause en ms
+        </div>
+        <div class="score-zone"><span class="score-zone-label">Note du jury :</span>
+          <button class="score-btn score-btn-1" onclick="setScore('q7',1,this)">1 — Insuffisant</button>
+          <button class="score-btn score-btn-2" onclick="setScore('q7',2,this)">2 — Partiel</button>
+          <button class="score-btn score-btn-3" onclick="setScore('q7',3,this)">3 — Maîtrisé ✓</button>
+        </div>
+      </div>
+    </article>
+
+    <!-- Q8 — Constante const int -->
+    <article class="question-card" id="q8" role="article" aria-labelledby="q8-title">
+      <div class="question-header" onclick="toggleQuestion('q8')" role="button" tabindex="0"
+           aria-expanded="false" aria-controls="q8-body"
+           onkeydown="if(event.key==='Enter'||event.key===' ')toggleQuestion('q8')">
+        <div class="question-number" aria-hidden="true">8</div>
+        <div style="flex:1">
+          <div class="mb-1"><span class="theme-badge theme-code">Bonnes pratiques</span><span class="theme-badge theme-arduino">Variables</span></div>
+          <p id="q8-title" class="question-text">
+            Pourquoi déclare-t-on <code style="color:var(--gold)">const int brocheLD = 13;</code>
+            plutôt qu'écrire directement <code style="color:var(--gold)">13</code> dans le code ?
+            Qu'est-ce que cela apporte ?
+          </p>
+        </div>
+        <i class="bi bi-chevron-down question-chevron" aria-hidden="true"></i>
+      </div>
+      <div id="q8-body" class="question-body">
+        <div class="answer-panel">
+          <p class="answer-panel-title"><i class="bi bi-check-circle-fill"></i>Réponse attendue</p>
+          <p>Utiliser <code style="color:var(--code-text)">const int brocheLD = 13;</code> apporte plusieurs avantages fondamentaux :</p>
+          <ul>
+            <li><strong style="color:var(--ivory)">Lisibilité :</strong> <code style="color:var(--code-text)">brocheLD</code> est plus compréhensible que le chiffre magique <code style="color:var(--code-text)">13</code>. Le code se lit presque comme du français</li>
+            <li><strong style="color:var(--ivory)">Maintenabilité :</strong> si on change de broche (ex. LED sur D9), on modifie <em>une seule ligne</em> en haut du fichier au lieu de chercher tous les 13 dans le code</li>
+            <li><strong style="color:var(--ivory)">const :</strong> déclarer la variable constante signifie que sa valeur ne peut jamais être modifiée accidentellement pendant l'exécution — c'est une protection contre les bugs</li>
+            <li><strong style="color:var(--ivory)">Réutilisabilité :</strong> si le projet évolue avec plusieurs LED, on nommera <code style="color:var(--code-text)">ledRouge</code>, <code style="color:var(--code-text)">ledVerte</code>, etc. — le code reste clair</li>
+          </ul>
+        </div>
+        <div class="code-panel">
+          <div class="code-panel-header"><div class="code-dots" aria-hidden="true"><div class="code-dot code-dot-r"></div><div class="code-dot code-dot-y"></div><div class="code-dot code-dot-g"></div></div><span class="code-panel-title"><i class="bi bi-code-slash"></i>Comparaison : avec vs sans constante</span></div>
+<pre><code><span class="cm">// ❌ Code sans constante — difficile à maintenir</span>
+<span class="kw">void</span> <span class="fn">setup</span>() {  <span class="fn">pinMode</span>(<span class="nu">13</span>, <span class="kw">OUTPUT</span>); }
+<span class="kw">void</span> <span class="fn">loop</span>()  {
+  <span class="fn">digitalWrite</span>(<span class="nu">13</span>, <span class="kw">HIGH</span>); <span class="fn">delay</span>(<span class="nu">1000</span>);  <span class="cm">// ← quel 13 ?</span>
+  <span class="fn">digitalWrite</span>(<span class="nu">13</span>, <span class="kw">LOW</span>);  <span class="fn">delay</span>(<span class="nu">1000</span>);  <span class="cm">// ← faut-il changer ?</span>
+}
+
+<span class="cm">// ✅ Code avec constante — lisible et maintenable</span>
+<span class="kw">const int</span> <span class="at">brocheLD</span> = <span class="nu">13</span>;  <span class="cm">// ← UN SEUL endroit à modifier</span>
+
+<span class="kw">void</span> <span class="fn">setup</span>() {  <span class="fn">pinMode</span>(<span class="at">brocheLD</span>, <span class="kw">OUTPUT</span>); }
+<span class="kw">void</span> <span class="fn">loop</span>()  {
+  <span class="fn">digitalWrite</span>(<span class="at">brocheLD</span>, <span class="kw">HIGH</span>); <span class="fn">delay</span>(<span class="nu">1000</span>);
+  <span class="fn">digitalWrite</span>(<span class="at">brocheLD</span>, <span class="kw">LOW</span>);  <span class="fn">delay</span>(<span class="nu">1000</span>);
+}</code></pre>
+        </div>
+        <div class="file-panel">
+          <p class="file-panel-title"><i class="bi bi-collection-play"></i>Diapositive de référence</p>
+          <span class="file-path">Slide 08 / 15</span> — Explications ligne par ligne<br>
+          Points clés : const = valeur immuable · lisibilité · maintenabilité · éviter les "magic numbers"
+        </div>
+        <div class="score-zone"><span class="score-zone-label">Note du jury :</span>
+          <button class="score-btn score-btn-1" onclick="setScore('q8',1,this)">1 — Insuffisant</button>
+          <button class="score-btn score-btn-2" onclick="setScore('q8',2,this)">2 — Partiel</button>
+          <button class="score-btn score-btn-3" onclick="setScore('q8',3,this)">3 — Maîtrisé ✓</button>
+        </div>
+      </div>
+    </article>
+
+    <!-- Q9 — IDE Arduino 5 étapes -->
+    <article class="question-card" id="q9" role="article" aria-labelledby="q9-title">
+      <div class="question-header" onclick="toggleQuestion('q9')" role="button" tabindex="0"
+           aria-expanded="false" aria-controls="q9-body"
+           onkeydown="if(event.key==='Enter'||event.key===' ')toggleQuestion('q9')">
+        <div class="question-number" aria-hidden="true">9</div>
+        <div style="flex:1">
+          <div class="mb-1"><span class="theme-badge theme-ide">IDE Arduino</span><span class="theme-badge theme-code">Outils</span></div>
+          <p id="q9-title" class="question-text">
+            Décrivez les 5 étapes pour téléverser un programme depuis l'IDE Arduino 2.x
+            vers la carte. Que signifie le message "Avrdude done. Thank you." ?
+          </p>
+        </div>
+        <i class="bi bi-chevron-down question-chevron" aria-hidden="true"></i>
+      </div>
+      <div id="q9-body" class="question-body">
+        <div class="answer-panel">
+          <p class="answer-panel-title"><i class="bi bi-check-circle-fill"></i>Réponse attendue — 5 étapes</p>
+          <ul>
+            <li><strong style="color:var(--ivory)">① Ouvrir l'IDE :</strong> lancer Arduino 2.x, créer un nouveau sketch, saisir (ou coller) le code</li>
+            <li><strong style="color:var(--ivory)">② Sélectionner le port :</strong> Outils → Port → COM3 (Windows) ou /dev/ttyACM0 (Linux). Si aucun port n'apparaît → vérifier le câble USB ou installer les pilotes</li>
+            <li><strong style="color:var(--ivory)">③ Compiler :</strong> cliquer ✓ (Vérifier). L'IDE traduit le code C++ en binaire pour l'ATmega. Message : "Compilation terminée — 0 erreur"</li>
+            <li><strong style="color:var(--ivory)">④ Téléverser :</strong> cliquer → (Téléverser). L'IDE envoie le binaire via USB. La LED TX/RX clignote sur la carte pendant le transfert</li>
+            <li><strong style="color:var(--ivory)">⑤ Observer :</strong> la LED clignote 1s ON / 1s OFF. Succès !</li>
+          </ul>
+          <p><strong style="color:var(--gold)">"Avrdude done. Thank you."</strong> → <em style="color:var(--pearl)">Avrdude est le programme qui transfère le binaire dans la mémoire Flash de l'Arduino. Ce message confirme que le code a été téléversé avec succès.</em></p>
+        </div>
+        <div class="code-panel">
+          <div class="code-panel-header"><div class="code-dots" aria-hidden="true"><div class="code-dot code-dot-r"></div><div class="code-dot code-dot-y"></div><div class="code-dot code-dot-g"></div></div><span class="code-panel-title"><i class="bi bi-terminal"></i>Console IDE — Sorties typiques</span></div>
+<pre><code><span class="cm">// ── Compilation réussie ────────────────────────────────────────</span>
+<span class="tg">Compilation du sketch...</span>
+<span class="tg">Le sketch utilise 924 octets (2%) de l'espace de stockage de programme.</span>
+<span class="tg">Les variables globales utilisent 9 octets (0%) de la mémoire dynamique.</span>
+
+<span class="cm">// ── Téléversement réussi ───────────────────────────────────────</span>
+<span class="fn">Téléversement...</span>
+<span class="st">avrdude: AVR device initialized and ready to accept instructions</span>
+<span class="st">avrdude: writing flash (924 bytes):</span>
+<span class="st">avrdude: 924 bytes of flash written</span>
+<span class="fn">avrdude done.  Thank you.</span>
+
+<span class="cm">// ── Erreur typique — port non sélectionné ─────────────────────</span>
+<span class="kw">erreur: le port série '/dev/ttyACM0' est introuvable</span>
+<span class="cm">→ Solution : Outils → Port → sélectionner le bon port</span></code></pre>
+        </div>
+        <div class="file-panel">
+          <p class="file-panel-title"><i class="bi bi-collection-play"></i>Diapositive de référence</p>
+          <span class="file-path">Slide 09 / 15</span> — Démonstration en direct — IDE Arduino 2.x<br>
+          Points clés : 5 étapes · Port COM · Compiler · Téléverser · Avrdude done = succès
+        </div>
+        <div class="score-zone"><span class="score-zone-label">Note du jury :</span>
+          <button class="score-btn score-btn-1" onclick="setScore('q9',1,this)">1 — Insuffisant</button>
+          <button class="score-btn score-btn-2" onclick="setScore('q9',2,this)">2 — Partiel</button>
+          <button class="score-btn score-btn-3" onclick="setScore('q9',3,this)">3 — Maîtrisé ✓</button>
+        </div>
+      </div>
+    </article>
+
+    <!-- Q10 — Modifier le code / variante -->
+    <article class="question-card" id="q10" role="article" aria-labelledby="q10-title">
+      <div class="question-header" onclick="toggleQuestion('q10')" role="button" tabindex="0"
+           aria-expanded="false" aria-controls="q10-body"
+           onkeydown="if(event.key==='Enter'||event.key===' ')toggleQuestion('q10')">
+        <div class="question-number" aria-hidden="true">10</div>
+        <div style="flex:1">
+          <div class="mb-1"><span class="theme-badge theme-code">Variante</span><span class="theme-badge theme-ide">Démo live</span></div>
+          <p id="q10-title" class="question-text">
+            Comment modifieriez-vous le code pour faire clignoter la LED exactement
+            5 fois par seconde ? Quelle valeur de <code style="color:var(--gold)">delay()</code> utiliseriez-vous ?
+          </p>
+        </div>
+        <i class="bi bi-chevron-down question-chevron" aria-hidden="true"></i>
+      </div>
+      <div id="q10-body" class="question-body">
+        <div class="answer-panel">
+          <p class="answer-panel-title"><i class="bi bi-check-circle-fill"></i>Réponse attendue</p>
+          <p>Pour <strong style="color:var(--ivory)">5 clignotements par seconde</strong> :</p>
+          <ul>
+            <li>1 seconde = 1000 ms. Pour 5 cycles/seconde → 1 cycle dure <code style="color:var(--code-text)">1000 / 5 = 200 ms</code></li>
+            <li>Chaque cycle est composé d'un temps ON + un temps OFF → <code style="color:var(--code-text)">200 / 2 = 100 ms</code> par état</li>
+            <li>Donc : <code style="color:var(--code-text)">delay(100)</code> pour le ON et <code style="color:var(--code-text)">delay(100)</code> pour le OFF</li>
+            <li>Cela illustre parfaitement la démo live : <em style="color:var(--gold)">modifier un seul paramètre change instantanément le comportement physique</em></li>
+          </ul>
+          <p>Cette démonstration montre aux participants le <strong style="color:var(--ivory)">lien direct entre le code et le monde réel</strong> — c'est l'essence même du maker pédagogique.</p>
+        </div>
+        <div class="code-panel">
+          <div class="code-panel-header"><div class="code-dots" aria-hidden="true"><div class="code-dot code-dot-r"></div><div class="code-dot code-dot-y"></div><div class="code-dot code-dot-g"></div></div><span class="code-panel-title"><i class="bi bi-sliders"></i>Variantes — Tableau des fréquences</span></div>
+<pre><code><span class="cm">// Fréquence = 1 / (2 × delay en secondes)</span>
+<span class="cm">// ─────────────────────────────────────────────────────────────</span>
+<span class="cm">//  delay(1000)  → 0.5 Hz  = 1 clignotement toutes les 2 sec  (démo lente)</span>
+<span class="cm">//  delay(500)   → 1 Hz    = 1 clignotement par seconde</span>
+<span class="cm">//  delay(200)   → 2.5 Hz  = 2.5 clignotements par seconde</span>
+<span class="cm">//  delay(100)   → 5 Hz    = 5 clignotements par seconde ← RÉPONSE</span>
+<span class="cm">//  delay(50)    → 10 Hz   = 10 clignotements par seconde</span>
+<span class="cm">//  delay(10)    → 50 Hz   = clignotement imperceptible à l'œil nu</span>
+
+<span class="cm">// Code pour 5 Hz :</span>
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="fn">digitalWrite</span>(<span class="at">brocheLD</span>, <span class="kw">HIGH</span>); <span class="fn">delay</span>(<span class="nu">100</span>);  <span class="cm">// 100ms allumé</span>
+  <span class="fn">digitalWrite</span>(<span class="at">brocheLD</span>, <span class="kw">LOW</span>);  <span class="fn">delay</span>(<span class="nu">100</span>);  <span class="cm">// 100ms éteint</span>
+}  <span class="cm">// → 5 clignotements/seconde ✓</span></code></pre>
+        </div>
+        <div class="file-panel">
+          <p class="file-panel-title"><i class="bi bi-collection-play"></i>Diapositive de référence</p>
+          <span class="file-path">Slide 09 / 15</span> — Variante live — modifier delay()<br>
+          Points clés : delay(100) = 5Hz · formule fréquence · lien code ↔ monde réel
+        </div>
+        <div class="score-zone"><span class="score-zone-label">Note du jury :</span>
+          <button class="score-btn score-btn-1" onclick="setScore('q10',1,this)">1 — Insuffisant</button>
+          <button class="score-btn score-btn-2" onclick="setScore('q10',2,this)">2 — Partiel</button>
+          <button class="score-btn score-btn-3" onclick="setScore('q10',3,this)">3 — Maîtrisé ✓</button>
+        </div>
+      </div>
+    </article>
+
+    <!-- Q11 — Déroulé atelier -->
+    <article class="question-card" id="q11" role="article" aria-labelledby="q11-title">
+      <div class="question-header" onclick="toggleQuestion('q11')" role="button" tabindex="0"
+           aria-expanded="false" aria-controls="q11-body"
+           onkeydown="if(event.key==='Enter'||event.key===' ')toggleQuestion('q11')">
+        <div class="question-number" aria-hidden="true">11</div>
+        <div style="flex:1">
+          <div class="mb-1"><span class="theme-badge theme-peda">Pédagogie</span><span class="theme-badge theme-peda">Atelier 60min</span></div>
+          <p id="q11-title" class="question-text">
+            Décrivez le déroulé complet d'un atelier Arduino de 60 minutes.
+            Comment structurez-vous les différentes phases et pourquoi ?
+          </p>
+        </div>
+        <i class="bi bi-chevron-down question-chevron" aria-hidden="true"></i>
+      </div>
+      <div id="q11-body" class="question-body">
+        <div class="answer-panel">
+          <p class="answer-panel-title"><i class="bi bi-check-circle-fill"></i>Réponse attendue — 4 phases</p>
+          <ul>
+            <li><strong style="color:var(--ivory)">Phase 1 — Accueil (5 min) :</strong> Tour de table, présentation de l'Arduino et de l'objectif de la séance. Recueil des représentations initiales des participants.</li>
+            <li><strong style="color:var(--ivory)">Phase 2 — Découverte (10 min) :</strong> Présentation du matériel physique, explication du schéma de câblage. Simulation optionnelle sur <code style="color:var(--code-text)">tinkercad.com</code> si matériel insuffisant.</li>
+            <li><strong style="color:var(--ivory)">Phase 3 — Manipulation (30 min) :</strong> Câblage en binôme sur breadboard, saisie ou adaptation du code dans l'IDE, téléversement, observation, débogage collectif. Phase active — c'est le cœur de l'atelier.</li>
+            <li><strong style="color:var(--ivory)">Phase 4 — Restitution (15 min) :</strong> Partage des résultats, questions/réponses, présentation des extensions possibles (Morse, feux, bouton…).</li>
+          </ul>
+        </div>
+        <div class="file-panel">
+          <p class="file-panel-title"><i class="bi bi-collection-play"></i>Diapositive de référence</p>
+          <span class="file-path">Slide 10 / 15</span> — Déroulé complet de l'atelier — 60 minutes<br>
+          Points clés : 5min accueil · 10min découverte · 30min manipulation · 15min restitution
+        </div>
+        <div class="score-zone"><span class="score-zone-label">Note du jury :</span>
+          <button class="score-btn score-btn-1" onclick="setScore('q11',1,this)">1 — Insuffisant</button>
+          <button class="score-btn score-btn-2" onclick="setScore('q11',2,this)">2 — Partiel</button>
+          <button class="score-btn score-btn-3" onclick="setScore('q11',3,this)">3 — Maîtrisé ✓</button>
+        </div>
+      </div>
+    </article>
+
+    <!-- Q12 — Adaptation des publics -->
+    <article class="question-card" id="q12" role="article" aria-labelledby="q12-title">
+      <div class="question-header" onclick="toggleQuestion('q12')" role="button" tabindex="0"
+           aria-expanded="false" aria-controls="q12-body"
+           onkeydown="if(event.key==='Enter'||event.key===' ')toggleQuestion('q12')">
+        <div class="question-number" aria-hidden="true">12</div>
+        <div style="flex:1">
+          <div class="mb-1"><span class="theme-badge theme-peda">Adaptation</span><span class="theme-badge theme-ref">Publics</span></div>
+          <p id="q12-title" class="question-text">
+            Comment adaptez-vous l'atelier Arduino pour des publics différents :
+            seniors, jeunes/ados, et groupes hétérogènes ou en difficulté ?
+          </p>
+        </div>
+        <i class="bi bi-chevron-down question-chevron" aria-hidden="true"></i>
+      </div>
+      <div id="q12-body" class="question-body">
+        <div class="answer-panel">
+          <p class="answer-panel-title"><i class="bi bi-check-circle-fill"></i>Réponse attendue</p>
+          <p><strong style="color:var(--ivory)">👴 Adaptation seniors :</strong></p>
+          <ul>
+            <li>Police et interface agrandie (24pt minimum)</li>
+            <li>Support papier illustré en français (pas d'anglais de l'IDE)</li>
+            <li>Démonstration ralentie, accompagnement pas-à-pas</li>
+            <li>Vocabulaire simplifié : « On dit à la carte quoi faire » plutôt que « programmation »</li>
+          </ul>
+          <p><strong style="color:var(--ivory)">🎮 Adaptation jeunes / ados :</strong></p>
+          <ul>
+            <li>Gamification : défis multi-LED, chronométrage, compétition amicale</li>
+            <li>Extensions attractives : Code SOS Morse, buzzer, servo-moteur</li>
+            <li>Autonomie encouragée : ils avancent à leur rythme et peuvent expérimenter</li>
+          </ul>
+          <p><strong style="color:var(--ivory)">🤝 Groupes hétérogènes / en difficulté :</strong></p>
+          <ul>
+            <li>Binômes <em>expert/débutant</em> pour la transmission entre pairs</li>
+            <li>Simulation Tinkercad avant le câblage réel (moins intimidant)</li>
+            <li>Fiche de travail en français avec schémas</li>
+            <li>Valorisation de l'erreur : « Trouver le bug, c'est déjà comprendre »</li>
+          </ul>
+        </div>
+        <div class="file-panel">
+          <p class="file-panel-title"><i class="bi bi-collection-play"></i>Diapositives de référence</p>
+          <span class="file-path">Slide 10 / 15</span> — Adaptation seniors & jeunes/ados<br>
+          <span class="file-path">Slide 12 / 15</span> — Difficultés & différenciation pédagogique
+        </div>
+        <div class="score-zone"><span class="score-zone-label">Note du jury :</span>
+          <button class="score-btn score-btn-1" onclick="setScore('q12',1,this)">1 — Insuffisant</button>
+          <button class="score-btn score-btn-2" onclick="setScore('q12',2,this)">2 — Partiel</button>
+          <button class="score-btn score-btn-3" onclick="setScore('q12',3,this)">3 — Maîtrisé ✓</button>
+        </div>
+      </div>
+    </article>
+
+    <!-- Q13 — Compétences C1-C4 -->
+    <article class="question-card" id="q13" role="article" aria-labelledby="q13-title">
+      <div class="question-header" onclick="toggleQuestion('q13')" role="button" tabindex="0"
+           aria-expanded="false" aria-controls="q13-body"
+           onkeydown="if(event.key==='Enter'||event.key===' ')toggleQuestion('q13')">
+        <div class="question-number" aria-hidden="true">13</div>
+        <div style="flex:1">
+          <div class="mb-1"><span class="theme-badge theme-ref">Référentiel</span><span class="theme-badge theme-ref">RNCP 40695</span></div>
+          <p id="q13-title" class="question-text">
+            Comment ce projet Arduino illustre-t-il les 4 compétences clés
+            du référentiel Médiateur Numérique (C1 à C4) ?
+          </p>
+        </div>
+        <i class="bi bi-chevron-down question-chevron" aria-hidden="true"></i>
+      </div>
+      <div id="q13-body" class="question-body">
+        <div class="answer-panel">
+          <p class="answer-panel-title"><i class="bi bi-check-circle-fill"></i>Réponse attendue — 4 compétences</p>
+          <ul>
+            <li><strong style="color:var(--ivory)">C1 — Accueillir et orienter les publics :</strong> Mise en situation à l'accueil de l'atelier Arduino — identification des besoins, du niveau technique et des appréhensions de chaque participant avant de démarrer.</li>
+            <li><strong style="color:var(--ivory)">C2 — Animer des ateliers numériques :</strong> Animation en autonomie complète — de la présentation du matériel à la restitution — documentée par une fiche atelier et un guide pas-à-pas illustré.</li>
+            <li><strong style="color:var(--ivory)">C3 — Accompagner les usages numériques :</strong> Suivi individuel pendant la phase de manipulation — détection des blocages, reformulation des explications, encouragement à l'autonomie progressive des participants.</li>
+            <li><strong style="color:var(--ivory)">C4 — Gérer un espace de médiation numérique :</strong> Logistique du matériel Arduino — inventaire, rangement sécurisé, maintenance préventive, gestion du prêt de kits pour les projets personnels des usagers.</li>
+          </ul>
+        </div>
+        <div class="file-panel">
+          <p class="file-panel-title"><i class="bi bi-collection-play"></i>Diapositive de référence</p>
+          <span class="file-path">Slide 11 / 15</span> — Correspondance avec le référentiel REMN<br>
+          Points clés : C1=Accueil · C2=Animation · C3=Accompagnement · C4=Gestion espace
+        </div>
+        <div class="score-zone"><span class="score-zone-label">Note du jury :</span>
+          <button class="score-btn score-btn-1" onclick="setScore('q13',1,this)">1 — Insuffisant</button>
+          <button class="score-btn score-btn-2" onclick="setScore('q13',2,this)">2 — Partiel</button>
+          <button class="score-btn score-btn-3" onclick="setScore('q13',3,this)">3 — Maîtrisé ✓</button>
+        </div>
+      </div>
+    </article>
+
+    <!-- Q14 — Difficultés et valeur pédagogique de l'erreur -->
+    <article class="question-card" id="q14" role="article" aria-labelledby="q14-title">
+      <div class="question-header" onclick="toggleQuestion('q14')" role="button" tabindex="0"
+           aria-expanded="false" aria-controls="q14-body"
+           onkeydown="if(event.key==='Enter'||event.key===' ')toggleQuestion('q14')">
+        <div class="question-number" aria-hidden="true">14</div>
+        <div style="flex:1">
+          <div class="mb-1"><span class="theme-badge theme-secu">Difficultés</span><span class="theme-badge theme-peda">Débogage</span></div>
+          <p id="q14-title" class="question-text">
+            Quelles difficultés typiques peut-on rencontrer lors de l'atelier ?
+            Quelle méthode de résolution proposez-vous ?
+            Quelle est la valeur pédagogique de l'erreur ?
+          </p>
+        </div>
+        <i class="bi bi-chevron-down question-chevron" aria-hidden="true"></i>
+      </div>
+      <div id="q14-body" class="question-body">
+        <div class="answer-panel">
+          <p class="answer-panel-title"><i class="bi bi-check-circle-fill"></i>Réponse attendue — 3 cas typiques</p>
+          <ul>
+            <li>
+              <strong style="color:var(--ivory)">⚠ LED ne s'allume pas</strong><br>
+              Cause : sens inversé de la LED (anode/cathode inversés) ou résistance manquante.<br>
+              Solution : vérifier l'orientation (patte longue = anode = côté D13). Contrôler la continuité du circuit. <em style="color:var(--silver)">Méthode : Observation → hypothèse → test.</em>
+            </li>
+            <li>
+              <strong style="color:var(--ivory)">⚠ Erreur de compilation / téléversement</strong><br>
+              Cause : port COM non sélectionné ou pilotes carte non installés.<br>
+              Solution : Outils → Port → sélectionner COM3 (Windows) ou /dev/ttyACM0 (Linux). Réinstaller les pilotes si nécessaire. <em style="color:var(--silver)">Méthode : lire le message d'erreur.</em>
+            </li>
+            <li>
+              <strong style="color:var(--ivory)">⚠ Public en difficulté / découragement</strong><br>
+              Cause : niveau hétérogène, appréhension de la technique ou de l'anglais de l'IDE.<br>
+              Solution : binômes expert/débutant, fiche papier en français, simulation Tinkercad avant le câblage réel. <em style="color:var(--silver)">Méthode : différenciation pédagogique.</em>
+            </li>
+          </ul>
+          <p><strong style="color:var(--gold)">💬 Message pédagogique clé :</strong> <em style="color:var(--pearl)">« Se tromper et corriger, c'est apprendre. L'erreur est une étape normale du processus créatif maker. »</em></p>
+        </div>
+        <div class="code-panel">
+          <div class="code-panel-header"><div class="code-dots" aria-hidden="true"><div class="code-dot code-dot-r"></div><div class="code-dot code-dot-y"></div><div class="code-dot code-dot-g"></div></div><span class="code-panel-title"><i class="bi bi-bug"></i>Checklist débogage Arduino</span></div>
+<pre><code><span class="cm">// CHECKLIST — LED ne s'allume pas</span>
+<span class="cm">// ────────────────────────────────────────────────────────</span>
+<span class="cm">// ① Câble USB bien branché ? → LED "ON" allumée sur la carte ?</span>
+<span class="cm">// ② Port COM sélectionné ?  → Outils → Port → COM3 ou ACM0</span>
+<span class="cm">// ③ Code téléversé ?        → "Avrdude done" dans la console ?</span>
+<span class="cm">// ④ Broche D13 ?            → const int brocheLD = 13; correct ?</span>
+<span class="cm">// ⑤ Sens de la LED ?        → Patte longue (anode) vers D13/résistance</span>
+<span class="cm">// ⑥ Résistance présente ?   → 220Ω entre D13 et l'anode de la LED</span>
+<span class="cm">// ⑦ GND connecté ?          → Câble entre cathode LED et GND Arduino</span>
+
+<span class="cm">// MÉTHODE : Observation → Hypothèse → Test → Correction → Validation</span></code></pre>
+        </div>
+        <div class="file-panel">
+          <p class="file-panel-title"><i class="bi bi-collection-play"></i>Diapositive de référence</p>
+          <span class="file-path">Slide 12 / 15</span> — Difficultés rencontrées & solutions apportées<br>
+          Points clés : 3 cas · méthode obs→hyp→test · l'erreur = apprentissage
+        </div>
+        <div class="score-zone"><span class="score-zone-label">Note du jury :</span>
+          <button class="score-btn score-btn-1" onclick="setScore('q14',1,this)">1 — Insuffisant</button>
+          <button class="score-btn score-btn-2" onclick="setScore('q14',2,this)">2 — Partiel</button>
+          <button class="score-btn score-btn-3" onclick="setScore('q14',3,this)">3 — Maîtrisé ✓</button>
+        </div>
+      </div>
+    </article>
+
+    <!-- Q15 — Extensions et projet professionnel -->
+    <article class="question-card" id="q15" role="article" aria-labelledby="q15-title">
+      <div class="question-header" onclick="toggleQuestion('q15')" role="button" tabindex="0"
+           aria-expanded="false" aria-controls="q15-body"
+           onkeydown="if(event.key==='Enter'||event.key===' ')toggleQuestion('q15')">
+        <div class="question-number" aria-hidden="true">15</div>
+        <div style="flex:1">
+          <div class="mb-1"><span class="theme-badge theme-pro">Perspectives</span><span class="theme-badge theme-pro">Projet pro</span></div>
+          <p id="q15-title" class="question-text">
+            Présentez les extensions possibles du projet LED par ordre de complexité.
+            Quel est votre projet professionnel en lien avec la médiation numérique maker ?
+          </p>
+        </div>
+        <i class="bi bi-chevron-down question-chevron" aria-hidden="true"></i>
+      </div>
+      <div id="q15-body" class="question-body">
+        <div class="answer-panel">
+          <p class="answer-panel-title"><i class="bi bi-check-circle-fill"></i>Réponse attendue</p>
+          <p><strong style="color:var(--ivory)">Extensions progressives :</strong></p>
+          <ul>
+            <li><strong style="color:var(--ivory)">⭐ Débutant+ — Feux tricolores :</strong> 3 LED (rouge, orange, verte) en séquence temporisée — introduction à la logique séquentielle</li>
+            <li><strong style="color:var(--ivory)">⭐⭐ Intermédiaire — Morse SOS :</strong> séquences de delay courts/longs — initiation à la logique algorithmique et aux protocoles de communication</li>
+            <li><strong style="color:var(--ivory)">⭐⭐ Intermédiaire — Bouton poussoir :</strong> allumer/éteindre manuellement — introduction aux entrées numériques et aux conditions <code style="color:var(--code-text)">if/else</code></li>
+            <li><strong style="color:var(--ivory)">⭐⭐⭐ Avancé — Capteur de luminosité (LDR) :</strong> allumage automatique à l'obscurité — introduction aux entrées analogiques et aux capteurs</li>
+          </ul>
+          <p><strong style="color:var(--gold)">🎯 Projet professionnel :</strong> <em style="color:var(--pearl)">Poste de Médiateur Numérique en médiathèque ou EPN — Animer des ateliers Arduino, coding et informatique pour tous les publics. Vision long terme : démonstrateurs IoT citoyens en médiathèque.</em></p>
+        </div>
+        <div class="code-panel">
+          <div class="code-panel-header"><div class="code-dots" aria-hidden="true"><div class="code-dot code-dot-r"></div><div class="code-dot code-dot-y"></div><div class="code-dot code-dot-g"></div></div><span class="code-panel-title"><i class="bi bi-code-slash"></i>Extension — Bouton poussoir (if/else)</span></div>
+<pre><code><span class="cm">// Extension ⭐⭐ — Bouton poussoir contrôle la LED</span>
+<span class="kw">const int</span> <span class="at">brocheLD</span>     = <span class="nu">13</span>;   <span class="cm">// LED sur D13</span>
+<span class="kw">const int</span> <span class="at">brocheBouton</span> = <span class="nu">2</span>;    <span class="cm">// Bouton sur D2</span>
+
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  <span class="fn">pinMode</span>(<span class="at">brocheLD</span>,     <span class="kw">OUTPUT</span>);
+  <span class="fn">pinMode</span>(<span class="at">brocheBouton</span>, <span class="kw">INPUT_PULLUP</span>);  <span class="cm">// Résistance interne</span>
+}
+
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="kw">int</span> <span class="at">etat</span> = <span class="fn">digitalRead</span>(<span class="at">brocheBouton</span>);
+  <span class="kw">if</span> (<span class="at">etat</span> == <span class="kw">LOW</span>) {       <span class="cm">// Bouton appuyé</span>
+    <span class="fn">digitalWrite</span>(<span class="at">brocheLD</span>, <span class="kw">HIGH</span>);  <span class="cm">// LED allumée</span>
+  } <span class="kw">else</span> {                   <span class="cm">// Bouton relâché</span>
+    <span class="fn">digitalWrite</span>(<span class="at">brocheLD</span>, <span class="kw">LOW</span>);   <span class="cm">// LED éteinte</span>
+  }
+}</code></pre>
+        </div>
+        <div class="file-panel">
+          <p class="file-panel-title"><i class="bi bi-collection-play"></i>Diapositives de référence</p>
+          <span class="file-path">Slide 13 / 15</span> — Extensions progressives & perspectives<br>
+          <span class="file-path">Slide 14 / 15</span> — Bilan personnel & apports de la formation<br>
+          <span class="file-path">Slide 15 / 15</span> — Conclusion — 5 messages clés
+        </div>
+        <div class="score-zone"><span class="score-zone-label">Note du jury :</span>
+          <button class="score-btn score-btn-1" onclick="setScore('q15',1,this)">1 — Insuffisant</button>
+          <button class="score-btn score-btn-2" onclick="setScore('q15',2,this)">2 — Partiel</button>
+          <button class="score-btn score-btn-3" onclick="setScore('q15',3,this)">3 — Maîtrisé ✓</button>
+        </div>
+      </div>
+    </article>
+
+    <!-- Bouton calculer résultats -->
+    <div class="text-center mt-4">
+      <button class="btn-gold" onclick="calculateResults()" aria-label="Calculer les résultats de l'évaluation">
+        <i class="bi bi-calculator me-2" aria-hidden="true"></i>Calculer mes résultats
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== RÉSULTATS ===== -->
+<section id="resultats" role="region" aria-labelledby="resultatsTitle">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="section-eyebrow" aria-hidden="true">Étape 3</span>
+      <h2 id="resultatsTitle" class="section-title">Tableau de <em>bord</em></h2>
+      <div class="gold-divider" aria-hidden="true"></div>
+    </div>
+    <div class="row g-4 justify-content-center">
+      <!-- Jauge circulaire -->
+      <div class="col-lg-4 text-center">
+        <div class="score-circle-wrap" role="img" aria-label="Score obtenu">
+          <svg class="score-circle-svg" width="200" height="200" viewBox="0 0 200 200" aria-hidden="true">
+            <circle class="score-circle-bg" cx="100" cy="100" r="85"/>
+            <circle class="score-circle-fill" id="scoreCircle" cx="100" cy="100" r="85"
+              stroke="url(#goldGrad)"
+              stroke-dasharray="534"
+              stroke-dashoffset="534"/>
+            <defs>
+              <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" style="stop-color:#8B6914"/>
+                <stop offset="50%" style="stop-color:#C9A84C"/>
+                <stop offset="100%" style="stop-color:#E8C96B"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="score-circle-text">
+            <div class="score-pct" id="scorePctDisplay" style="color:var(--silver)">—%</div>
+            <div class="score-label-sm" style="color:var(--silver)">Score</div>
+          </div>
+        </div>
+        <div id="statusBadge" class="status-badge mt-3" style="opacity:0.3" role="status">
+          <i id="statusIcon" class="bi bi-hourglass" aria-hidden="true"></i>
+          <span id="statusText">En attente</span>
+        </div>
+        <p id="scoreCandidatName" class="mt-2" style="font-family:var(--font-serif);font-size:1.1rem;color:var(--ivory);">(Candidat)</p>
+      </div>
+      <!-- Feedback -->
+      <div class="col-lg-8">
+        <div class="feedback-card">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <h4 style="color:var(--success)"><i class="bi bi-star-fill me-2" aria-hidden="true"></i>Points forts</h4>
+              <ul id="feedbackForceList"><li style="color:var(--silver);font-style:italic">Calculez vos résultats pour voir votre feedback.</li></ul>
+            </div>
+            <div class="col-md-4">
+              <h4 style="color:var(--warning)"><i class="bi bi-arrow-up-circle me-2" aria-hidden="true"></i>À améliorer</h4>
+              <ul id="feedbackFaibleList"><li style="color:var(--silver);font-style:italic">—</li></ul>
+            </div>
+            <div class="col-md-4">
+              <h4 style="color:var(--info)"><i class="bi bi-lightbulb me-2" aria-hidden="true"></i>Recommandations</h4>
+              <ul id="feedbackRecoList"><li style="color:var(--silver);font-style:italic">—</li></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tableau récapitulatif -->
+    <div class="mt-5">
+      <h3 class="section-title mb-3" style="font-size:1.4rem">Récapitulatif <em>détaillé</em></h3>
+      <div style="background:var(--carbon);border:1px solid var(--gold-border);border-radius:var(--radius-lg);overflow:hidden;">
+        <table class="score-recap-table" role="table" aria-label="Tableau récapitulatif des scores">
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Question</th>
+              <th scope="col">Thème</th>
+              <th scope="col">Note</th>
+            </tr>
+          </thead>
+          <tbody id="scoreRecapBody">
+            <tr><td colspan="4" style="text-align:center;color:var(--silver);padding:2rem;">Calculez vos résultats pour voir le récapitulatif.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="text-center mt-4">
+      <a href="#certificat" class="btn-gold">
+        <i class="bi bi-award me-2" aria-hidden="true"></i>Générer mon certificat
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CERTIFICAT ===== -->
+<section id="certificat" role="region" aria-labelledby="certificatTitle">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="section-eyebrow" aria-hidden="true">Étape 4</span>
+      <h2 id="certificatTitle" class="section-title">Certificat de <em>simulation</em></h2>
+      <div class="gold-divider" aria-hidden="true"></div>
+      <p class="section-subtitle mx-auto mt-2">Document nominatif — non officiel — à usage pédagogique uniquement.</p>
+    </div>
+
+    <!-- Contrôles -->
+    <div class="print-controls text-center mb-4 d-flex gap-3 justify-content-center flex-wrap">
+      <button class="btn-gold" onclick="generateCertificate()" aria-label="Générer le certificat">
+        <i class="bi bi-award me-2" aria-hidden="true"></i>Générer le certificat
+      </button>
+      <button class="btn-outline-gold" onclick="printCertificate()" aria-label="Imprimer le certificat">
+        <i class="bi bi-printer me-2" aria-hidden="true"></i>Imprimer / Enregistrer PDF
+      </button>
+    </div>
+
+    <!-- Certificat imprimable -->
+    <div id="print-target" class="certificate-wrapper">
+      <div class="certificate" role="document" aria-label="Certificat de simulation d'oral">
+        <div class="cert-bg-pattern" aria-hidden="true"></div>
+        <div class="cert-corner cert-corner-tl" aria-hidden="true"></div>
+        <div class="cert-corner cert-corner-tr" aria-hidden="true"></div>
+        <div class="cert-corner cert-corner-bl" aria-hidden="true"></div>
+        <div class="cert-corner cert-corner-br" aria-hidden="true"></div>
+
+        <div style="position:relative;z-index:1;">
+          <!-- En-tête certificat -->
+          <div class="d-flex justify-content-between align-items-start mb-3">
+            <div>
+              <div class="cert-logo">ARDUINO<span> · LED</span></div>
+              <div class="cert-institution">MODE 83 · Centre de Formation Numérique · Draguignan, Var</div>
+            </div>
+            <div class="cert-seal" aria-hidden="true">
+              <i class="bi bi-cpu cert-seal-icon"></i>
+              <div class="cert-seal-text">SIMULATION<br>JURY<br>2026</div>
+            </div>
+          </div>
+
+          <!-- Titre -->
+          <div class="text-center">
+            <div class="cert-title-main">Simulation d'Oral de Jury</div>
+            <div class="cert-title-sub">Titre Professionnel · Médiateur Numérique · Niveau 5 · RNCP 40695</div>
+            <div style="font-family:var(--font-sans);font-size:0.72rem;color:var(--silver);margin-top:0.4rem;">Projet Arduino Uno R3 — Clignotement d'une LED</div>
+          </div>
+
+          <div class="cert-divider" aria-hidden="true"></div>
+
+          <!-- Candidat -->
+          <div class="text-center">
+            <div class="cert-certifie">Certifie que</div>
+            <div class="cert-candidat-name" id="certName">Prénom Nom</div>
+            <div class="cert-result-line">a réalisé la simulation d'oral de jury du <strong>Titre Professionnel Médiateur Numérique</strong></div>
+          </div>
+
+          <!-- Score -->
+          <div class="d-flex justify-content-center">
+            <div class="cert-score-box">
+              <div class="cert-score-num" id="certScore">—%</div>
+              <div class="cert-mention">
+                <div class="cert-mention-label">Mention obtenue</div>
+                <div class="cert-mention-value" id="certMention" style="color:var(--silver)">—</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Statut -->
+          <div id="certStatusLine" class="text-center mb-3">
+            <span style="color:var(--silver);font-family:var(--font-sans);font-size:0.9rem;">En attente de génération</span>
+          </div>
+
+          <div class="cert-divider" aria-hidden="true"></div>
+
+          <!-- Date et jury -->
+          <div class="d-flex justify-content-between align-items-end flex-wrap gap-3">
+            <div>
+              <div class="cert-footer-info">
+                Simulation réalisée le <span id="certDate">—</span><br>
+                Référentiel : RNCP 40695 · Médiateur Numérique Niveau 5<br>
+                Formation : MODE 83 · Draguignan (Var) · Jean-Claude Lugo, Formateur
+              </div>
+            </div>
+            <div class="cert-jury-section">
+              <div class="cert-jury-block">
+                <div class="cert-jury-name" id="certJury1">Membre du jury 1</div>
+                <div class="cert-signature-line" aria-hidden="true"></div>
+                <div class="cert-jury-label">Membre du jury</div>
+              </div>
+              <div style="width:2rem"></div>
+              <div class="cert-jury-block">
+                <div class="cert-jury-name" id="certJury2">Membre du jury 2</div>
+                <div class="cert-signature-line" aria-hidden="true"></div>
+                <div class="cert-jury-label">Membre du jury</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Note de bas de page -->
+          <div class="text-center mt-3">
+            <p style="font-family:var(--font-sans);font-size:0.65rem;color:var(--silver);font-style:italic;">
+              ⚠ Document de simulation pédagogique — Non officiel · Ne remplace pas le titre professionnel délivré par le jury AFPA/Direccte
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ===== FOOTER ===== -->
+<footer id="main-footer" role="contentinfo" aria-label="Pied de page">
+  <div class="container">
+    <div class="footer-brand">ARDUINO<span> · LED &amp; MAKERS</span></div>
+    <p class="footer-text">
+      Simulation d'oral de jury — Titre Professionnel Médiateur Numérique Niveau 5 · RNCP 40695<br>
+      Projet Arduino Uno R3 — Clignotement d'une LED · MODE 83 · Draguignan, Var<br>
+      Formateur : Jean-Claude Lugo · 2026 · Document pédagogique — Usage interne
+    </p>
+  </div>
+</footer>
+
+<!-- ===== TOAST ===== -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index:2000;" role="status" aria-live="polite" aria-atomic="true">
+  <div id="mainToast" class="toast toast-luxury" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="toast-header">
+      <i id="toastIcon" class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>
+      <strong id="toastTitle" class="me-auto">Notification</strong>
+      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Fermer"></button>
+    </div>
+    <div id="toastBody" class="toast-body">Message</div>
+  </div>
+</div>
+
+<!-- Bouton retour en haut -->
+<button id="backTop" onclick="window.scrollTo({top:0,behavior:'smooth'})"
+  aria-label="Retour en haut de page"
+  style="position:fixed;bottom:2rem;left:2rem;z-index:999;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--gold-dark),var(--gold));border:none;color:var(--obsidian);font-size:1.1rem;cursor:pointer;opacity:0;transition:opacity 0.3s;display:flex;align-items:center;justify-content:center;pointer-events:none;">
+  <i class="bi bi-arrow-up" aria-hidden="true"></i>
+</button>
+
+<!-- BOOTSTRAP JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+
+<script>
+/* ================================================================
+   JAVASCRIPT — ORAL JURY MÉDIATEUR NUMÉRIQUE — Arduino Uno R3
+   Formateur : Jean-Claude Lugo — MODE 83 Draguignan
+================================================================ */
+
+const APP = {
+  scores: {},
+  totalQuestions: 15,
+  scoreMax: 45,
+  validThreshold: 70,
+  candidat: { prenom: '', nom: '', jury1: '', jury2: '' }
+};
+
+const QUESTIONS_DATA = {
+  q1:  { label: 'Présentation du projet Arduino — Hello World maker',  theme: 'Projet / Pédagogie' },
+  q2:  { label: 'Carte Arduino Uno R3 — caractéristiques techniques',  theme: 'Matériel / Arduino' },
+  q3:  { label: 'Composants nécessaires — rôle de chacun',            theme: 'Matériel / Électronique' },
+  q4:  { label: 'Schéma de câblage — circuit D13 → LED → GND',       theme: 'Câblage / Circuit' },
+  q5:  { label: 'Résistance 220Ω — protection et sécurité',           theme: 'Électronique / Sécurité' },
+  q6:  { label: 'Structure du code — setup() vs loop()',              theme: 'Code / Programmation' },
+  q7:  { label: 'Instructions pinMode, digitalWrite, delay',          theme: 'Code / Instructions' },
+  q8:  { label: 'Constante const int — bonnes pratiques',             theme: 'Code / Qualité' },
+  q9:  { label: 'IDE Arduino 2.x — 5 étapes de téléversement',       theme: 'IDE / Outils' },
+  q10: { label: 'Variante delay() — calcul de fréquence',             theme: 'Code / Variante' },
+  q11: { label: 'Déroulé atelier 60 minutes — 4 phases',             theme: 'Pédagogie / Atelier' },
+  q12: { label: 'Adaptation des publics — seniors, jeunes, hétérogènes', theme: 'Pédagogie / Différenciation' },
+  q13: { label: 'Compétences C1 à C4 du référentiel RNCP 40695',     theme: 'Référentiel / RNCP' },
+  q14: { label: 'Difficultés, débogage et valeur pédagogique de l\'erreur', theme: 'Débogage / Pédagogie' },
+  q15: { label: 'Extensions progressives et projet professionnel',    theme: 'Perspectives / Projet pro' }
+};
+
+function toggleQuestion(id) {
+  const card   = document.getElementById(id);
+  const body   = document.getElementById(id + '-body');
+  const header = card.querySelector('.question-header');
+  if (!card || !body) return;
+  card.classList.toggle('open');
+  body.classList.toggle('visible');
+  const isOpen = card.classList.contains('open');
+  header.setAttribute('aria-expanded', isOpen.toString());
+  if (isOpen) card.classList.add('revealed-state');
+}
+
+function setScore(qId, score, btn) {
+  APP.scores[qId] = score;
+  const zone = btn.closest('.score-zone');
+  zone.querySelectorAll('.score-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const card = document.getElementById(qId);
+  if (card) card.classList.add('answered');
+  updateProgress();
+  const labels = { 1: 'Insuffisant', 2: 'Partiel', 3: 'Maîtrisé ✓' };
+  showToast(`Question ${qId.replace('q','')} notée`, `Note : ${score} — ${labels[score]}`, score === 3 ? 'success' : score === 2 ? 'warning' : 'danger');
+}
+
+function updateProgress() {
+  const answered = Object.keys(APP.scores).length;
+  const total = APP.totalQuestions;
+  const pct = Math.round((answered / total) * 100);
+  const bar = document.getElementById('progressBar');
+  if (bar) { bar.style.width = pct + '%'; bar.closest('[role="progressbar"]').setAttribute('aria-valuenow', pct); }
+  const text = document.getElementById('progressText');
+  if (text) text.textContent = `${answered} / ${total} questions évaluées`;
+  const navProg = document.getElementById('navProgress');
+  if (navProg) navProg.textContent = `${answered} / ${total}`;
+}
+
+function calculateResults() {
+  const answered = Object.keys(APP.scores).length;
+  if (answered === 0) { showToast('Attention', 'Notez au moins une question avant de calculer.', 'warning'); return; }
+  const totalPoints = Object.values(APP.scores).reduce((a, b) => a + b, 0);
+  const maxPossible = APP.totalQuestions * 3;
+  const pct = Math.round((totalPoints / maxPossible) * 100);
+  const circle = document.getElementById('scoreCircle');
+  if (circle) { const circumference = 534; circle.style.strokeDashoffset = circumference * (1 - pct / 100); }
+  const pctDisplay = document.getElementById('scorePctDisplay');
+  if (pctDisplay) { pctDisplay.textContent = pct + '%'; pctDisplay.style.color = pct >= APP.validThreshold ? 'var(--success)' : 'var(--danger)'; }
+  const badge = document.getElementById('statusBadge');
+  const badgeText = document.getElementById('statusText');
+  const badgeIcon = document.getElementById('statusIcon');
+  if (badge) {
+    badge.style.opacity = '1';
+    badge.className = 'status-badge ' + (pct >= APP.validThreshold ? 'valide' : 'non-valide');
+    badgeText.textContent = pct >= APP.validThreshold ? 'VALIDÉ ✓' : 'NON VALIDÉ ✗';
+    badgeIcon.className = pct >= APP.validThreshold ? 'bi bi-check-circle-fill' : 'bi bi-x-circle-fill';
+  }
+  const nom = document.getElementById('scoreCandidatName');
+  if (nom) {
+    const prenom = document.getElementById('candidatPrenom').value.trim();
+    const nomi   = document.getElementById('candidatNom').value.trim();
+    nom.textContent = (prenom || nomi) ? `${prenom} ${nomi}`.trim() : '(Candidat)';
+  }
+  generateFeedback(pct);
+  buildRecapTable();
+  scrollToResults();
+  showToast('Résultats calculés', `Score : ${pct}% — ${pct >= APP.validThreshold ? 'Titre VALIDÉ 🎉' : 'Révisions nécessaires 📚'}`, pct >= APP.validThreshold ? 'success' : 'warning');
+}
+
+function generateFeedback(pct) {
+  const excellent = [], partiel = [], faible = [], nonNoté = [];
+  for (let i = 1; i <= 15; i++) {
+    const qId = 'q' + i;
+    const score = APP.scores[qId];
+    const label = QUESTIONS_DATA[qId].label;
+    if (!score) nonNoté.push(label);
+    else if (score === 3) excellent.push(label);
+    else if (score === 2) partiel.push(label);
+    else faible.push(label);
+  }
+  const forceList = document.getElementById('feedbackForceList');
+  if (forceList) {
+    if (excellent.length > 0) forceList.innerHTML = excellent.map(l => `<li style="color:var(--pearl)"><i class="bi bi-star-fill me-2" style="color:var(--success)" aria-hidden="true"></i>${l}</li>`).join('');
+    else if (partiel.length > 0) forceList.innerHTML = `<li style="color:var(--pearl)">Certaines compétences sont en cours d'acquisition (${partiel.length} réponses partielles).</li>`;
+    else forceList.innerHTML = `<li style="color:var(--silver);font-style:italic">Aucune compétence maîtrisée détectée. Continuez à vous entraîner !</li>`;
+  }
+  const faibleList = document.getElementById('feedbackFaibleList');
+  if (faibleList) {
+    const toImprove = [...faible, ...partiel];
+    if (toImprove.length > 0) faibleList.innerHTML = toImprove.map(l => `<li style="color:var(--pearl)"><i class="bi bi-arrow-up-circle me-2" style="color:var(--warning)" aria-hidden="true"></i>${l}</li>`).join('');
+    else faibleList.innerHTML = `<li style="color:var(--success)">Excellent ! Aucun point faible détecté.</li>`;
+  }
+  const recoList = document.getElementById('feedbackRecoList');
+  if (recoList) {
+    const recos = [];
+    if (pct >= 90) {
+      recos.push('🏆 Niveau excellent ! Vous êtes prêt(e) pour le jury réel.');
+      recos.push('💡 Préparez des analogies pédagogiques concrètes pour chaque compétence.');
+      recos.push('🎯 Entraînez-vous à l\'expression orale : 2 minutes max par réponse.');
+    } else if (pct >= APP.validThreshold) {
+      recos.push('✅ Vous atteignez le seuil de validation (70%). Continuez à progresser !');
+      if (faible.length > 0) recos.push(`📚 Approfondir : ${faible[0]}.`);
+      if (partiel.length > 0) recos.push(`🔍 Consolider : ${partiel[0]}.`);
+      recos.push('⚡ Relisez les diapositives pour chaque thème insuffisamment maîtrisé.');
+    } else {
+      recos.push('📚 Score en dessous du seuil (70%). Une révision approfondie est nécessaire.');
+      if (faible.length > 0) recos.push(`🔴 Priorité absolue : ${faible.slice(0, 2).join(', ')}.`);
+      recos.push('🔄 Relancez cette simulation après révision de chaque partie du PowerPoint.');
+      recos.push('🛠 Refaites le câblage physique et le téléversement pour ancrer les gestes.');
+      recos.push('👥 Entraînez-vous à expliquer chaque partie à voix haute, comme à un public.');
+    }
+    if (nonNoté.length > 0) recos.push(`⚠️ ${nonNoté.length} question(s) non évaluée(s) — pensez à les noter.`);
+    recoList.innerHTML = recos.map(r => `<li style="color:var(--pearl)">${r}</li>`).join('');
+  }
+}
+
+function buildRecapTable() {
+  const tbody = document.getElementById('scoreRecapBody');
+  if (!tbody) return;
+  let html = '';
+  for (let i = 1; i <= 15; i++) {
+    const qId = 'q' + i;
+    const score = APP.scores[qId];
+    const data = QUESTIONS_DATA[qId];
+    const scoreLabels = { 1: 'Insuffisant', 2: 'Partiel', 3: 'Maîtrisé' };
+    const scoreClass  = { 1: 'score-pill-1', 2: 'score-pill-2', 3: 'score-pill-3' };
+    const scoreDisplay = score ? `<span class="score-pill ${scoreClass[score]}">${score}/3 — ${scoreLabels[score]}</span>` : `<span class="score-pill score-pill-0">Non évalué</span>`;
+    html += `<tr><td style="color:var(--gold);font-weight:700">${i}</td><td>${data.label}</td><td><span style="color:var(--silver);font-size:0.8rem">${data.theme}</span></td><td>${scoreDisplay}</td></tr>`;
+  }
+  tbody.innerHTML = html;
+}
+
+function generateCertificate() {
+  const prenom = document.getElementById('candidatPrenom').value.trim() || 'Prénom';
+  const nom    = document.getElementById('candidatNom').value.trim()    || 'Nom';
+  const jury1  = document.getElementById('jury1').value.trim() || 'Membre du jury 1';
+  const jury2  = document.getElementById('jury2').value.trim() || 'Membre du jury 2';
+  const totalPoints = Object.values(APP.scores).reduce((a, b) => a + b, 0);
+  const maxPossible = APP.totalQuestions * 3;
+  const pct = Object.keys(APP.scores).length > 0 ? Math.round((totalPoints / maxPossible) * 100) : 0;
+  const isValid = pct >= APP.validThreshold;
+  const now = new Date();
+  const dateFR = now.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const heureFR = now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  let mention = '—';
+  if      (pct >= 90) mention = 'Très Bien — Félicitations du jury';
+  else if (pct >= 80) mention = 'Bien';
+  else if (pct >= 70) mention = 'Assez Bien — Validé';
+  else if (pct >= 50) mention = 'Insuffisant — Non validé';
+  else                mention = 'Refusé — Représentation nécessaire';
+  document.getElementById('certName').textContent   = `${prenom} ${nom}`;
+  document.getElementById('certDate').textContent   = `${dateFR} à ${heureFR}`;
+  document.getElementById('certScore').textContent  = pct + '%';
+  document.getElementById('certJury1').textContent  = jury1;
+  document.getElementById('certJury2').textContent  = jury2;
+  const certMention = document.getElementById('certMention');
+  certMention.textContent = mention;
+  certMention.style.color = isValid ? 'var(--success)' : 'var(--danger)';
+  const statusLine = document.getElementById('certStatusLine');
+  statusLine.innerHTML = isValid
+    ? `<span style="color:var(--success);font-weight:700">✅ TITRE VALIDÉ — Félicitations !</span>`
+    : `<span style="color:var(--danger);font-weight:700">❌ Titre non validé — Représentation nécessaire</span>`;
+  document.getElementById('certificat').scrollIntoView({ behavior: 'smooth' });
+  showToast('Certificat généré', `${prenom} ${nom} · ${pct}%`, 'success');
+}
+
+function updateCertificate() {
+  const prenom = document.getElementById('candidatPrenom').value.trim();
+  const nom    = document.getElementById('candidatNom').value.trim();
+  const jury1  = document.getElementById('jury1').value.trim();
+  const jury2  = document.getElementById('jury2').value.trim();
+  if (document.getElementById('certName'))  document.getElementById('certName').textContent  = `${prenom || 'Prénom'} ${nom || 'Nom'}`;
+  if (document.getElementById('certJury1')) document.getElementById('certJury1').textContent = jury1 || 'Membre du jury 1';
+  if (document.getElementById('certJury2')) document.getElementById('certJury2').textContent = jury2 || 'Membre du jury 2';
+}
+
+function printCertificate() {
+  generateCertificate();
+  setTimeout(() => window.print(), 400);
+}
+
+function startExam() {
+  const prenom = document.getElementById('candidatPrenom').value.trim();
+  const nom    = document.getElementById('candidatNom').value.trim();
+  if (!prenom || !nom) {
+    showToast('Champ requis', 'Veuillez renseigner votre prénom et votre nom.', 'warning');
+    document.getElementById('candidatPrenom').focus();
+    return;
+  }
+  APP.candidat.prenom = prenom;
+  APP.candidat.nom    = nom;
+  updateCertificate();
+  document.getElementById('questions').scrollIntoView({ behavior: 'smooth' });
+  showToast('Bonne chance !', `Bonjour ${prenom} 👋 — L'évaluation commence !`, 'success');
+}
+
+function scrollToResults() {
+  document.getElementById('resultats').scrollIntoView({ behavior: 'smooth' });
+}
+
+function showToast(title, message, type = 'success') {
+  const el      = document.getElementById('mainToast');
+  const icon    = document.getElementById('toastIcon');
+  const titleEl = document.getElementById('toastTitle');
+  const body    = document.getElementById('toastBody');
+  if (!el) return;
+  const cfg = {
+    success: { color: 'var(--success)', icon: 'bi-check-circle-fill' },
+    warning: { color: 'var(--warning)', icon: 'bi-exclamation-triangle-fill' },
+    danger:  { color: 'var(--danger)',  icon: 'bi-x-circle-fill' },
+    info:    { color: 'var(--info)',    icon: 'bi-info-circle-fill' }
+  };
+  const c = cfg[type] || cfg.info;
+  icon.className = `bi ${c.icon} me-2`;
+  icon.style.color = c.color;
+  titleEl.textContent = title;
+  titleEl.style.color = c.color;
+  body.textContent = message;
+  const toast = new bootstrap.Toast(el, { delay: 3500 });
+  toast.show();
+}
+
+window.addEventListener('scroll', () => {
+  const btn = document.getElementById('backTop');
+  if (!btn) return;
+  btn.style.opacity = window.scrollY > 400 ? '1' : '0';
+  btn.style.pointerEvents = window.scrollY > 400 ? 'auto' : 'none';
+}, { passive: true });
+
+document.addEventListener('DOMContentLoaded', () => {
+  const now = new Date();
+  const dateFR = now.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const certDateEl = document.getElementById('certDate');
+  if (certDateEl) certDateEl.textContent = dateFR;
+  document.querySelectorAll('.stat-card').forEach((card, i) => {
+    card.style.opacity = '0';
+    card.style.transform = 'translateY(20px)';
+    setTimeout(() => {
+      card.style.transition = 'opacity 0.5s, transform 0.5s';
+      card.style.opacity = '1';
+      card.style.transform = 'translateY(0)';
+    }, 100 + i * 80);
+  });
+});
+</script>
+
+</body>
+</html>
